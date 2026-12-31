@@ -3,90 +3,173 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#4f46e5" />
-  <title>مُسمّع الكلمات — تطبيق أوفلاين</title>
+  <meta name="theme-color" content="#3b2f2f" />
+  <title>مُسمّع الكلمات — السجل الكلاسيكي</title>
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            cairo: ['Cairo', 'sans-serif'],
+            serifAr: ['Amiri', 'Georgia', 'serif'],
+            serifEn: ['"Cormorant Garamond"', 'Georgia', 'serif'],
           },
         },
       },
     };
   </script>
   <style>
-    body { font-family: 'Cairo', sans-serif; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+    :root {
+      --paper: #f4ecdc;
+      --paper-2: #eadec6;
+      --ink: #2b2118;
+      --muted: #6b5846;
+      --rule: #b89f7d;
+      --accent: #7c2d12;
+      --seal: #8b1e24;
+    }
+    html.dark {
+      --paper: #191512;
+      --paper-2: #221c17;
+      --ink: #efe6d5;
+      --muted: #b8a790;
+      --rule: #574837;
+      --accent: #d97706;
+      --seal: #b91c1c;
+    }
+    body {
+      font-family: 'Amiri', Georgia, serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      background-image:
+        radial-gradient(rgba(124, 45, 18, 0.06) 1px, transparent 0),
+        linear-gradient(to bottom, rgba(255,255,255,0.22), rgba(0,0,0,0.04));
+      background-size: 22px 22px, 100% 100%;
+    }
+    html.dark body {
+      background-image:
+        radial-gradient(rgba(239, 230, 213, 0.04) 1px, transparent 0),
+        linear-gradient(to bottom, rgba(255,255,255,0.02), rgba(0,0,0,0.22));
+    }
+    .vintage-card {
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      box-shadow: inset 0 0 0 1px rgba(184, 159, 125, 0.25), 0 4px 14px rgba(43, 33, 24, 0.08);
+      position: relative;
+    }
+    .vintage-card::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(124, 45, 18, 0.22);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    html.dark .vintage-card::before {
+      border-color: rgba(217, 119, 6, 0.2);
+    }
+    .vintage-btn {
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      transition: transform .12s ease, background-color .15s ease;
+    }
+    .vintage-btn:hover { background: rgba(184, 159, 125, 0.22); transform: translateY(-1px); }
+    .vintage-btn-primary {
+      border: 1px solid #451a03;
+      background: var(--accent);
+      color: #fdf6e7;
+    }
+    .vintage-btn-primary:hover { filter: brightness(1.08); }
+    .en-font { font-family: 'Cormorant Garamond', Georgia, serif; }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
-  <div id="app" class="min-h-screen flex flex-col">
-    <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-right group focus:outline-none" title="العودة للرئيسية">
-          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm group-hover:bg-indigo-500 transition">ك</div>
-          <div>
-            <h1 class="text-base sm:text-lg font-extrabold leading-tight">مُسمّع الكلمات</h1>
-            <p id="connBadge" class="text-[11px] text-slate-500 dark:text-slate-400">أوفلاين بالكامل • حفظ تلقائي</p>
-          </div>
+<body class="min-h-screen flex flex-col">
+  <!-- شريط علوي ثابت + شريط بحث ثابت -->
+  <header class="sticky top-0 z-40 border-b-2 border-[var(--rule)] bg-[var(--paper)]/95 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-right focus:outline-none">
+        <!-- ختم كلاسيكي SVG -->
+        <svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="#7c2d12" stroke="#b89f7d" stroke-width="2"/>
+          <circle cx="24" cy="24" r="17" stroke="#f4ecdc" stroke-opacity="0.55" stroke-dasharray="2 2"/>
+          <path d="M15 16h18v3H15zm0 7h18v2.5H15zm0 6.5h12v2.5H15z" fill="#fdf6e7"/>
+        </svg>
+        <div>
+          <div class="text-lg font-bold leading-none">مُسمّع الكلمات</div>
+          <div id="connBadge" class="text-[11px] text-[var(--muted)] mt-0.5">سجلّ كلاسيكي • حفظ تلقائي</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="exportBtn" type="button" class="vintage-btn px-3 py-1.5 rounded text-xs sm:text-sm font-bold">تصدير JSON</button>
+        <label class="vintage-btn cursor-pointer px-3 py-1.5 rounded text-xs sm:text-sm font-bold">
+          استيراد JSON
+          <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="helpBtn" type="button" class="vintage-btn px-2.5 py-1.5 rounded text-xs sm:text-sm font-bold" title="تنبيهات الحفظ والمساعدة">تنبيه</button>
+        <button id="themeToggleBtn" type="button" class="vintage-btn px-2.5 py-1.5 rounded text-sm font-bold" aria-label="تبديل الوضع">
+          <span id="themeIcon">🌙</span>
         </button>
-
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="exportBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 transition">تصدير</button>
-          <label class="cursor-pointer px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60 transition">
-            استيراد
-            <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-          <button id="themeToggleBtn" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition text-sm font-bold" aria-label="تبديل الوضع">
-            <span id="themeIcon">🌙</span>
-          </button>
-        </div>
       </div>
-    </header>
-
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-semibold shadow-xl text-center"></div>
-
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
-      <section class="space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 id="boxesSectionTitle" class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100">صناديق المنهج</h2>
-          <span id="boxesSectionSubtitle" class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">كل كلمات المنهج</span>
-        </div>
-        <div id="boxesStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-      </section>
-
-      <nav id="breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 flex-wrap"></nav>
-      <div id="viewContainer" class="space-y-6"></div>
-    </main>
-
-    <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
-      الحفظ تلقائي داخل ذاكرة المتصفح (localStorage) • تنبيه: «محو بيانات الموقع» يفرّغ الذاكرة ما لم يكن لديك ملف تصدير JSON.
-    </footer>
-
-    <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div id="modalCard" class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4"></div>
     </div>
+
+    <!-- شريط البحث الثابت أعلى التطبيق -->
+    <div class="max-w-6xl mx-auto px-4 pb-2.5">
+      <div class="relative">
+        <input id="globalSearchInput" type="search" autocomplete="off"
+          placeholder="ابحث في كل كلماتك المسجّلة (إنجليزي أو عربي)..."
+          class="w-full rounded border border-[var(--rule)] bg-[var(--paper-2)] px-4 py-2 pr-10 text-sm font-bold placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <div id="searchResultsDropdown" class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-[70vh] overflow-y-auto vintage-card rounded p-3 space-y-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-2.5 rounded border border-[var(--rule)] bg-[var(--accent)] text-[#fdf6e7] text-sm font-bold shadow-xl text-center"></div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- الصناديق الأربعة -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--rule)] pb-1.5">
+        <h2 id="boxesSectionTitle" class="text-base sm:text-lg font-bold">صناديق المنهج</h2>
+        <span id="boxesSectionSubtitle" class="text-xs text-[var(--muted)]">كل كلمات المنهج</span>
+      </div>
+      <div id="boxesStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </section>
+
+    <nav id="breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm font-bold text-[var(--muted)] flex-wrap"></nav>
+    <div id="viewContainer" class="space-y-6"></div>
+  </main>
+
+  <footer class="border-t-2 border-[var(--rule)] bg-[var(--paper-2)]/70 py-4 px-4 text-center text-xs text-[var(--muted)]">
+    حفظ تلقائي فوري في ذاكرة المتصفح • تنبيه: «مسح بيانات التطبيق/الموقع» يفرّغ الذاكرة الداخلية ما لم يكن لديك ملف تصدير JSON.
+  </footer>
+
+  <!-- نافذة منبثقة -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-black/65 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div id="modalCard" class="vintage-card w-full max-w-lg rounded p-5 space-y-4"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'vocab_app_state_v1';
-    const SCHEMA_VERSION = 1;
+    const STORAGE_KEY = 'vocab_app_state_v2';
+    const BACKUP_KEY = 'vocab_app_backup_v2';
+    const SCHEMA_VERSION = 2;
 
     const BOXES = [
-      { id: 'done', label: 'تمام', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-900/70' },
-      { id: 'half', label: 'نص نص', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300', border: 'border-sky-200 dark:border-sky-900/70' },
-      { id: 'rusty', label: 'مكسر', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-900/70' },
-      { id: 'lost', label: 'في الضياع', badge: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-900/70' },
+      { id: 'done', label: 'تمام', stamp: 'border-emerald-800/50 text-emerald-900 dark:text-emerald-300 bg-emerald-900/10' },
+      { id: 'half', label: 'نص نص', stamp: 'border-sky-800/50 text-sky-900 dark:text-sky-300 bg-sky-900/10' },
+      { id: 'rusty', label: 'مكسر', stamp: 'border-amber-800/50 text-amber-900 dark:text-amber-300 bg-amber-900/10' },
+      { id: 'lost', label: 'في الضياع', stamp: 'border-rose-900/50 text-rose-950 dark:text-rose-300 bg-rose-900/10' },
     ];
 
     const uid = () => 'id_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
@@ -103,16 +186,16 @@
             lessons: [
               {
                 id: 'lesson_1_1',
-                title: 'الدرس الأول',
+                title: 'الدرس الأول كلمات',
                 words: [
-                  { id: 'w_1', en: 'abandon', ar: 'يتخلى عن / يترك', box: 'lost' },
-                  { id: 'w_2', en: 'adapt', ar: 'يتكيف / يكيّف', box: 'half' },
+                  { id: 'w_1', en: 'chronicle', ar: 'سجلّ تاريخي / وقائع', box: 'lost' },
+                  { id: 'w_2', en: 'perseverance', ar: 'مثابرة / إصرار', box: 'half' },
                 ],
               },
               {
                 id: 'lesson_1_2',
-                title: 'الدرس الثاني',
-                words: [{ id: 'w_3', en: 'ambition', ar: 'طموح', box: 'done' }],
+                title: 'الدرس الثاني كلمات',
+                words: [{ id: 'w_3', en: 'eloquence', ar: 'فصاحة / بلاغة', box: 'done' }],
               },
             ],
           },
@@ -125,46 +208,43 @@
       return BOXES.some(b => b.id === box) ? box : 'lost';
     }
 
+    function parseAndSanitize(raw) {
+      const parsed = JSON.parse(raw);
+      const fallback = createDefaultState();
+      const units = Array.isArray(parsed.units)
+        ? parsed.units.map(u => ({
+            id: String(u.id || uid()),
+            title: String(u.title || 'وحدة بدون اسم'),
+            lessons: Array.isArray(u.lessons)
+              ? u.lessons.map(l => ({
+                  id: String(l.id || uid()),
+                  title: String(l.title || 'درس بدون اسم'),
+                  words: Array.isArray(l.words)
+                    ? l.words.map(w => ({
+                        id: String(w.id || uid()),
+                        en: String(w.en || '').trim(),
+                        ar: String(w.ar || '').trim(),
+                        box: normalizeBox(w.box),
+                      }))
+                    : [],
+                }))
+              : [],
+          }))
+        : fallback.units;
+      const view = { ...fallback.view, ...(parsed.view || {}) };
+      if (!['home', 'unit', 'lesson', 'box', 'quiz'].includes(view.mode)) view.mode = 'home';
+      if (view.direction !== 'ar-en') view.direction = 'en-ar';
+      return { schemaVersion: SCHEMA_VERSION, theme: parsed.theme === 'dark' ? 'dark' : 'light', view, units };
+    }
+
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        const fallback = createDefaultState();
-        const units = Array.isArray(parsed.units)
-          ? parsed.units.map(u => ({
-              id: String(u.id || uid()),
-              title: String(u.title || 'وحدة بدون اسم'),
-              lessons: Array.isArray(u.lessons)
-                ? u.lessons.map(l => ({
-                    id: String(l.id || uid()),
-                    title: String(l.title || 'درس بدون اسم'),
-                    words: Array.isArray(l.words)
-                      ? l.words.map(w => ({
-                          id: String(w.id || uid()),
-                          en: String(w.en || '').trim(),
-                          ar: String(w.ar || '').trim(),
-                          box: normalizeBox(w.box),
-                        }))
-                      : [],
-                  }))
-                : [],
-            }))
-          : fallback.units;
-
-        const view = { ...fallback.view, ...(parsed.view || {}) };
-        if (!['home', 'unit', 'lesson', 'box', 'quiz'].includes(view.mode)) view.mode = 'home';
-        if (view.direction !== 'ar-en') view.direction = 'en-ar';
-
-        return {
-          schemaVersion: SCHEMA_VERSION,
-          theme: parsed.theme === 'dark' ? 'dark' : 'light',
-          view,
-          units,
-        };
-      } catch (e) {
-        return createDefaultState();
+      for (const key of [STORAGE_KEY, 'vocab_app_state_v1', BACKUP_KEY]) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) return parseAndSanitize(raw);
+        } catch (_) {}
       }
+      return createDefaultState();
     }
 
     let state = loadState();
@@ -174,9 +254,11 @@
     let pendingImportData = null;
 
     function saveState() {
+      const payload = JSON.stringify({ ...state, schemaVersion: SCHEMA_VERSION, savedAt: new Date().toISOString() });
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, schemaVersion: SCHEMA_VERSION }));
-      } catch (e) {
+        localStorage.setItem(STORAGE_KEY, payload);
+        localStorage.setItem(BACKUP_KEY, payload);
+      } catch (_) {
         showToast('تنبيه: تعذر الحفظ التلقائي في الذاكرة المحلية.');
       }
     }
@@ -192,35 +274,24 @@
     function applyTheme() {
       const root = document.documentElement;
       const icon = document.getElementById('themeIcon');
-      if (state.theme === 'dark') {
-        root.classList.add('dark');
-        icon.textContent = '☀️';
-      } else {
-        root.classList.remove('dark');
-        icon.textContent = '🌙';
-      }
+      if (state.theme === 'dark') { root.classList.add('dark'); icon.textContent = '☀️'; }
+      else { root.classList.remove('dark'); icon.textContent = '🌙'; }
     }
 
     function updateConnectionBadge() {
       const el = document.getElementById('connBadge');
-      if (!el) return;
-      el.textContent = navigator.onLine
-        ? 'متصل • حفظ تلقائي محلي'
-        : 'أوفلاين • حفظ تلقائي محلي';
+      if (el) el.textContent = navigator.onLine ? 'متصل • حفظ تلقائي محلي' : 'أوفلاين • حفظ تلقائي محلي';
     }
 
     function getUnit(unitId) { return state.units.find(u => u.id === unitId) || null; }
-    function getLesson(unitId, lessonId) {
-      const u = getUnit(unitId);
-      return u ? u.lessons.find(l => l.id === lessonId) || null : null;
-    }
+    function getLesson(unitId, lessonId) { return getUnit(unitId)?.lessons.find(l => l.id === lessonId) || null; }
+    function getBoxMeta(boxId) { return BOXES.find(b => b.id === boxId) || BOXES[3]; }
 
     function getScopedWords() {
       const { mode, unitId, lessonId } = state.view;
       const out = [];
       if (mode === 'lesson' && unitId && lessonId) {
-        const u = getUnit(unitId);
-        const l = getLesson(unitId, lessonId);
+        const u = getUnit(unitId); const l = getLesson(unitId, lessonId);
         if (u && l) l.words.forEach(w => out.push({ word: w, unit: u, lesson: l }));
         return out;
       }
@@ -231,6 +302,60 @@
       }
       state.units.forEach(u => u.lessons.forEach(l => l.words.forEach(w => out.push({ word: w, unit: u, lesson: l }))));
       return out;
+    }
+
+    // بحث شامل مع بطاقة تُظهر الوحدة والدرس والمعنى
+    function renderSearchResults(q) {
+      const box = document.getElementById('searchResultsDropdown');
+      const query = q.trim().toLowerCase();
+      if (!query) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+
+      const matches = [];
+      state.units.forEach(u => u.lessons.forEach(l => l.words.forEach(w => {
+        if (w.en.toLowerCase().includes(query) || w.ar.toLowerCase().includes(query)) {
+          matches.push({ word: w, unit: u, lesson: l });
+        }
+      })));
+
+      if (!matches.length) {
+        box.innerHTML = '<div class="text-center text-sm py-4 text-[var(--muted)]">لا توجد كلمة مطابقة في السجل.</div>';
+        box.classList.remove('hidden');
+        return;
+      }
+
+      box.innerHTML = matches.slice(0, 12).map(({ word, unit, lesson }) => {
+        const bm = getBoxMeta(word.box);
+        return `
+          <div class="rounded border border-[var(--rule)] bg-[var(--paper)] p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="en-font text-lg font-bold" dir="ltr">${escapeHtml(word.en)}</span>
+                <span class="text-xs px-2 py-0.5 rounded border ${bm.stamp} font-bold">${bm.label}</span>
+              </div>
+              <div class="text-sm font-bold">${escapeHtml(word.ar)}</div>
+              <div class="text-xs text-[var(--muted)]">الوحدة: <strong>${escapeHtml(unit.title)}</strong> • الدرس: <strong>${escapeHtml(lesson.title)}</strong></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-jump-u="${unit.id}" data-jump-l="${lesson.id}" class="vintage-btn px-2.5 py-1 rounded text-xs font-bold">فتح الدرس</button>
+              <button type="button" data-edit-search-u="${unit.id}" data-edit-search-l="${lesson.id}" data-edit-search-w="${word.id}" class="vintage-btn px-2.5 py-1 rounded text-xs font-bold">تعديل</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.classList.remove('hidden');
+
+      box.querySelectorAll('[data-jump-u]').forEach(btn => btn.addEventListener('click', () => {
+        state.view.mode = 'lesson';
+        state.view.unitId = btn.getAttribute('data-jump-u');
+        state.view.lessonId = btn.getAttribute('data-jump-l');
+        saveState(); render();
+        box.classList.add('hidden');
+      }));
+
+      box.querySelectorAll('[data-edit-search-w]').forEach(btn => btn.addEventListener('click', () => {
+        box.classList.add('hidden');
+        openWordModal(btn.getAttribute('data-edit-search-u'), btn.getAttribute('data-edit-search-l'), btn.getAttribute('data-edit-search-w'));
+      }));
     }
 
     function renderBoxesStrip() {
@@ -257,59 +382,39 @@
         const count = scoped.filter(item => item.word.box === box.id).length;
         const active = mode === 'box' && boxId === box.id;
         return `
-          <button type="button" data-box-filter="${box.id}" class="text-right rounded-2xl border p-4 transition shadow-xs hover:-translate-y-0.5 ${box.border} ${
-            active ? 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-300 dark:ring-indigo-700' : 'bg-white dark:bg-slate-900'
-          }">
+          <button type="button" data-box-filter="${box.id}" class="vintage-card rounded p-3.5 text-right transition ${active ? 'ring-2 ring-[var(--accent)]' : ''}">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-extrabold">${box.label}</span>
-              <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${active ? 'bg-white/20 text-white' : box.badge}">${count}</span>
+              <span class="font-bold text-sm sm:text-base">${box.label}</span>
+              <span class="px-2 py-0.5 rounded border text-xs font-bold ${box.stamp}">${count}</span>
             </div>
-            <p class="mt-1.5 text-[11px] ${active ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'}">اضغط لعرض الكلمات</p>
+            <div class="text-[11px] text-[var(--muted)] mt-1">فرز كلمات النطاق</div>
           </button>
         `;
       }).join('');
 
-      strip.querySelectorAll('[data-box-filter]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.view.mode = 'box';
-          state.view.boxId = btn.getAttribute('data-box-filter');
-          saveState();
-          render();
-        });
-      });
+      strip.querySelectorAll('[data-box-filter]').forEach(btn => btn.addEventListener('click', () => {
+        state.view.mode = 'box';
+        state.view.boxId = btn.getAttribute('data-box-filter');
+        saveState(); render();
+      }));
     }
 
     function renderBreadcrumb() {
       const nav = document.getElementById('breadcrumb');
       const { mode, unitId, lessonId, boxId } = state.view;
       const items = [{ label: 'الرئيسية', action: () => { state.view.mode = 'home'; state.view.unitId = null; state.view.lessonId = null; saveState(); render(); } }];
-
-      if (unitId) {
-        const u = getUnit(unitId);
-        if (u) items.push({ label: u.title, action: () => { state.view.mode = 'unit'; state.view.lessonId = null; saveState(); render(); } });
-      }
-      if (lessonId) {
-        const l = getLesson(unitId, lessonId);
-        if (l) items.push({ label: l.title, action: () => { state.view.mode = 'lesson'; saveState(); render(); } });
-      }
-      if (mode === 'box') {
-        const b = BOXES.find(x => x.id === boxId);
-        items.push({ label: `صندوق: ${b ? b.label : ''}`, action: null });
-      } else if (mode === 'quiz') {
-        items.push({ label: 'وضع التسميع', action: null });
-      }
+      if (unitId) { const u = getUnit(unitId); if (u) items.push({ label: u.title, action: () => { state.view.mode = 'unit'; state.view.lessonId = null; saveState(); render(); } }); }
+      if (lessonId) { const l = getLesson(unitId, lessonId); if (l) items.push({ label: l.title, action: () => { state.view.mode = 'lesson'; saveState(); render(); } }); }
+      if (mode === 'box') items.push({ label: `صندوق: ${getBoxMeta(boxId).label}`, action: null });
+      if (mode === 'quiz') items.push({ label: 'وضع التسميع', action: null });
 
       nav.innerHTML = items.map((it, idx) => {
-        const sep = idx > 0 ? '<span class="text-slate-400">/</span>' : '';
+        const sep = idx > 0 ? '<span>/</span>' : '';
         return it.action
-          ? `${sep}<button type="button" data-bc="${idx}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">${escapeHtml(it.label)}</button>`
-          : `${sep}<span class="text-slate-800 dark:text-slate-200 font-bold">${escapeHtml(it.label)}</span>`;
+          ? `${sep}<button type="button" data-bc="${idx}" class="underline decoration-[var(--rule)] hover:text-[var(--accent)]">${escapeHtml(it.label)}</button>`
+          : `${sep}<span class="text-[var(--ink)]">${escapeHtml(it.label)}</span>`;
       }).join('');
-
-      nav.querySelectorAll('[data-bc]').forEach(btn => {
-        const idx = Number(btn.getAttribute('data-bc'));
-        btn.addEventListener('click', items[idx].action);
-      });
+      nav.querySelectorAll('[data-bc]').forEach(btn => btn.addEventListener('click', items[Number(btn.getAttribute('data-bc'))].action));
     }
 
     function render() {
@@ -317,106 +422,105 @@
       updateConnectionBadge();
       renderBoxesStrip();
       renderBreadcrumb();
-      const container = document.getElementById('viewContainer');
+      const c = document.getElementById('viewContainer');
       const { mode } = state.view;
-      if (mode === 'unit') return renderUnitView(container);
-      if (mode === 'lesson') return renderLessonView(container);
-      if (mode === 'box') return renderBoxView(container);
-      if (mode === 'quiz') return renderQuizView(container);
-      return renderHomeView(container);
+      if (mode === 'unit') return renderUnitView(c);
+      if (mode === 'lesson') return renderLessonView(c);
+      if (mode === 'box') return renderBoxView(c);
+      if (mode === 'quiz') return renderQuizView(c);
+      return renderHomeView(c);
     }
 
     function renderHomeView(container) {
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-lg font-extrabold">الوحدات الدراسية</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">اختر وحدة لفتح جدولها أو تسميعها أو الدخول لدروسها</p>
+            <h3 class="text-xl font-bold">ملفات الوحدات</h3>
+            <p class="text-xs text-[var(--muted)]">إدارة وحدات المنهج (مناسب حتى 6 وحدات للترم)</p>
           </div>
-          <button id="addUnitBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-xs transition">+ إضافة وحدة</button>
+          <button id="addUnitBtn" type="button" class="vintage-btn-primary px-4 py-2 rounded text-sm font-bold">+ إضافة وحدة</button>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           ${state.units.map(unit => {
-            const wordsCount = unit.lessons.reduce((sum, l) => sum + l.words.length, 0);
+            const wordsCount = unit.lessons.reduce((s, l) => s + l.words.length, 0);
             return `
-              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-xs">
-                <div class="space-y-1">
+              <div class="vintage-card rounded p-4 flex flex-col justify-between gap-4">
+                <div>
                   <div class="flex items-start justify-between gap-2">
-                    <button type="button" data-open-unit="${unit.id}" class="text-base font-extrabold text-right hover:text-indigo-600 transition">${escapeHtml(unit.title)}</button>
-                    <div class="flex items-center gap-1">
-                      <button type="button" data-edit-unit="${unit.id}" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs" title="تعديل">✏️</button>
-                      <button type="button" data-del-unit="${unit.id}" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs" title="حذف">🗑️</button>
+                    <button type="button" data-open-unit="${unit.id}" class="text-lg font-bold text-right hover:text-[var(--accent)]">${escapeHtml(unit.title)}</button>
+                    <div class="flex gap-1">
+                      <button type="button" data-edit-unit="${unit.id}" class="vintage-btn px-2 py-0.5 rounded text-xs">تعديل</button>
+                      <button type="button" data-del-unit="${unit.id}" class="vintage-btn px-2 py-0.5 rounded text-xs">حذف</button>
                     </div>
                   </div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">${unit.lessons.length} دروس • ${wordsCount} كلمة</p>
+                  <div class="text-xs text-[var(--muted)] mt-1">${unit.lessons.length} دروس • ${wordsCount} كلمة</div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                  <button type="button" data-open-unit="${unit.id}" class="py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 transition">فتح الوحدة</button>
-                  <button type="button" data-quiz-unit="${unit.id}" class="py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 transition">تسميع الوحدة</button>
+                  <button type="button" data-open-unit="${unit.id}" class="vintage-btn py-2 rounded text-xs font-bold">جدول الكلمات</button>
+                  <button type="button" data-quiz-unit="${unit.id}" class="vintage-btn-primary py-2 rounded text-xs font-bold">التسميع</button>
                 </div>
               </div>
             `;
           }).join('')}
         </div>
       `;
-
-      document.getElementById('addUnitBtn').addEventListener('click', () => openUnitModal());
-      container.querySelectorAll('[data-open-unit]').forEach(btn => btn.addEventListener('click', () => {
-        state.view.mode = 'unit'; state.view.unitId = btn.getAttribute('data-open-unit'); state.view.lessonId = null; saveState(); render();
-      }));
-      container.querySelectorAll('[data-quiz-unit]').forEach(btn => btn.addEventListener('click', () => startQuiz({ type: 'unit', unitId: btn.getAttribute('data-quiz-unit') })));
-      container.querySelectorAll('[data-edit-unit]').forEach(btn => btn.addEventListener('click', () => openUnitModal(btn.getAttribute('data-edit-unit'))));
-      container.querySelectorAll('[data-del-unit]').forEach(btn => btn.addEventListener('click', () => deleteUnit(btn.getAttribute('data-del-unit'))));
+      document.getElementById('addUnitBtn').onclick = () => openUnitModal();
+      container.querySelectorAll('[data-open-unit]').forEach(b => b.onclick = () => { state.view.mode = 'unit'; state.view.unitId = b.dataset.openUnit; state.view.lessonId = null; saveState(); render(); });
+      container.querySelectorAll('[data-quiz-unit]').forEach(b => b.onclick = () => startQuiz({ type: 'unit', unitId: b.dataset.quizUnit }));
+      container.querySelectorAll('[data-edit-unit]').forEach(b => b.onclick = () => openUnitModal(b.dataset.editUnit));
+      container.querySelectorAll('[data-del-unit]').forEach(b => b.onclick = () => deleteUnit(b.dataset.delUnit));
     }
 
     function renderUnitView(container) {
       const unit = getUnit(state.view.unitId);
       if (!unit) { state.view.mode = 'home'; return renderHomeView(container); }
-      const allUnitWords = unit.lessons.flatMap(l => l.words.map(w => ({ ...w, lessonTitle: l.title, lessonId: l.id })));
+      const allWords = unit.lessons.flatMap(l => l.words.map(w => ({ ...w, unitId: unit.id, lessonId: l.id, lessonTitle: l.title })));
 
       container.innerHTML = `
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h3 class="text-lg font-extrabold">${escapeHtml(unit.title)}</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">${unit.lessons.length} دروس • ${allUnitWords.length} كلمة</p>
+        <div class="vintage-card rounded p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-bold">${escapeHtml(unit.title)}</h3>
+              <p class="text-xs text-[var(--muted)]">${unit.lessons.length} دروس • ${allWords.length} كلمة</p>
+            </div>
+            <button id="addLessonBtn" type="button" class="vintage-btn px-3.5 py-2 rounded text-xs sm:text-sm font-bold">+ إضافة درس</button>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="unitQuizBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">تسميع الوحدة كاملة</button>
-            <button id="addLessonBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-bold transition">+ إضافة درس</button>
+          <!-- مربعان واضحان جنب بعض -->
+          <div class="grid grid-cols-2 gap-3">
+            <button id="jumpUnitTableBtn" type="button" class="vintage-btn py-3 rounded font-bold text-sm">جدول الكلمات</button>
+            <button id="unitQuizBtn" type="button" class="vintage-btn-primary py-3 rounded font-bold text-sm">التسميع</button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           ${unit.lessons.map(lesson => `
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <div class="vintage-card rounded p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <button type="button" data-open-lesson="${lesson.id}" class="font-extrabold text-sm text-right hover:text-indigo-600 transition">${escapeHtml(lesson.title)}</button>
-                <div class="flex items-center gap-1">
-                  <button type="button" data-edit-lesson="${lesson.id}" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">✏️</button>
-                  <button type="button" data-del-lesson="${lesson.id}" class="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs">🗑️</button>
+                <button type="button" data-open-lesson="${lesson.id}" class="font-bold text-base text-right hover:text-[var(--accent)]">${escapeHtml(lesson.title)}</button>
+                <div class="flex gap-1">
+                  <button type="button" data-edit-lesson="${lesson.id}" class="vintage-btn px-2 py-0.5 rounded text-xs">تعديل</button>
+                  <button type="button" data-del-lesson="${lesson.id}" class="vintage-btn px-2 py-0.5 rounded text-xs">حذف</button>
                 </div>
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${lesson.words.length} كلمة</p>
+              <div class="text-xs text-[var(--muted)]">${lesson.words.length} كلمة</div>
               <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-open-lesson="${lesson.id}" class="py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 transition">جدول الدرس</button>
-                <button type="button" data-quiz-lesson="${lesson.id}" class="py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 transition">تسميع الدرس</button>
+                <button type="button" data-open-lesson="${lesson.id}" class="vintage-btn py-2 rounded text-xs font-bold">جدول الكلمات</button>
+                <button type="button" data-quiz-lesson="${lesson.id}" class="vintage-btn-primary py-2 rounded text-xs font-bold">التسميع</button>
               </div>
             </div>
           `).join('')}
         </div>
 
-        ${renderWordsTableSection('جدول كلمات الوحدة كامل', allUnitWords, unit.id, null)}
+        <div id="unitWordsAnchor">${renderWordsTableSection('جدول كلمات الوحدة كامل', allWords, unit.id, null, true)}</div>
       `;
 
-      document.getElementById('unitQuizBtn').addEventListener('click', () => startQuiz({ type: 'unit', unitId: unit.id }));
-      document.getElementById('addLessonBtn').addEventListener('click', () => openLessonModal(unit.id));
-      container.querySelectorAll('[data-open-lesson]').forEach(btn => btn.addEventListener('click', () => {
-        state.view.mode = 'lesson'; state.view.lessonId = btn.getAttribute('data-open-lesson'); saveState(); render();
-      }));
-      container.querySelectorAll('[data-quiz-lesson]').forEach(btn => btn.addEventListener('click', () => startQuiz({ type: 'lesson', unitId: unit.id, lessonId: btn.getAttribute('data-quiz-lesson') })));
-      container.querySelectorAll('[data-edit-lesson]').forEach(btn => btn.addEventListener('click', () => openLessonModal(unit.id, btn.getAttribute('data-edit-lesson'))));
-      container.querySelectorAll('[data-del-lesson]').forEach(btn => btn.addEventListener('click', () => deleteLesson(unit.id, btn.getAttribute('data-del-lesson'))));
+      document.getElementById('addLessonBtn').onclick = () => openLessonModal(unit.id);
+      document.getElementById('unitQuizBtn').onclick = () => startQuiz({ type: 'unit', unitId: unit.id });
+      document.getElementById('jumpUnitTableBtn').onclick = () => document.getElementById('unitWordsAnchor')?.scrollIntoView({ behavior: 'smooth' });
+      container.querySelectorAll('[data-open-lesson]').forEach(b => b.onclick = () => { state.view.mode = 'lesson'; state.view.lessonId = b.dataset.openLesson; saveState(); render(); });
+      container.querySelectorAll('[data-quiz-lesson]').forEach(b => b.onclick = () => startQuiz({ type: 'lesson', unitId: unit.id, lessonId: b.dataset.quizLesson }));
+      container.querySelectorAll('[data-edit-lesson]').forEach(b => b.onclick = () => openLessonModal(unit.id, b.dataset.editLesson));
+      container.querySelectorAll('[data-del-lesson]').forEach(b => b.onclick = () => deleteLesson(unit.id, b.dataset.delLesson));
       bindTableEvents(container);
     }
 
@@ -426,79 +530,81 @@
       if (!unit || !lesson) { state.view.mode = 'home'; return renderHomeView(container); }
 
       container.innerHTML = `
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h3 class="text-lg font-extrabold">${escapeHtml(lesson.title)}</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(unit.title)} • ${lesson.words.length} كلمة</p>
+        <div class="vintage-card rounded p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-bold">${escapeHtml(lesson.title)}</h3>
+              <p class="text-xs text-[var(--muted)]">${escapeHtml(unit.title)} • ${lesson.words.length} كلمة</p>
+            </div>
+            <button id="addWordBtn" type="button" class="vintage-btn px-3.5 py-2 rounded text-xs sm:text-sm font-bold">+ إضافة كلمة</button>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="addWordBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">+ إضافة كلمة</button>
-            <button id="lessonQuizBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">تسميع الدرس</button>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="jumpLessonTableBtn" type="button" class="vintage-btn py-3 rounded font-bold text-sm">جدول الكلمات</button>
+            <button id="lessonQuizBtn" type="button" class="vintage-btn-primary py-3 rounded font-bold text-sm">التسميع</button>
           </div>
         </div>
-        ${renderWordsTableSection('جدول كلمات الدرس', lesson.words.map(w => ({ ...w, lessonId: lesson.id })), unit.id, lesson.id)}
+        <div id="lessonWordsAnchor">${renderWordsTableSection('جدول كلمات الدرس', lesson.words.map(w => ({ ...w, unitId: unit.id, lessonId: lesson.id })), unit.id, lesson.id, false)}</div>
       `;
 
-      document.getElementById('addWordBtn').addEventListener('click', () => openWordModal(unit.id, lesson.id));
-      document.getElementById('lessonQuizBtn').addEventListener('click', () => startQuiz({ type: 'lesson', unitId: unit.id, lessonId: lesson.id }));
+      document.getElementById('addWordBtn').onclick = () => openWordModal(unit.id, lesson.id);
+      document.getElementById('lessonQuizBtn').onclick = () => startQuiz({ type: 'lesson', unitId: unit.id, lessonId: lesson.id });
+      document.getElementById('jumpLessonTableBtn').onclick = () => document.getElementById('lessonWordsAnchor')?.scrollIntoView({ behavior: 'smooth' });
       bindTableEvents(container);
     }
 
     function renderBoxView(container) {
-      const box = BOXES.find(b => b.id === state.view.boxId) || BOXES[0];
-      const scoped = getScopedWords().filter(item => item.word.box === box.id);
-
+      const box = getBoxMeta(state.view.boxId);
+      const scoped = getScopedWords().filter(i => i.word.box === box.id);
       container.innerHTML = `
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="vintage-card rounded p-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-lg font-extrabold">صندوق: ${box.label}</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">${scoped.length} كلمة في هذا النطاق</p>
+            <h3 class="text-xl font-bold">صندوق: ${box.label}</h3>
+            <p class="text-xs text-[var(--muted)]">${scoped.length} كلمة في هذا النطاق</p>
           </div>
-          <button id="boxQuizBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-bold transition" ${scoped.length ? '' : 'disabled'}>تسميع الصندوق</button>
+          <button id="boxQuizBtn" type="button" class="vintage-btn-primary px-4 py-2 rounded text-sm font-bold" ${scoped.length ? '' : 'disabled'}>تسميع الصندوق</button>
         </div>
         ${renderWordsTableSection('الكلمات', scoped.map(({ word, unit, lesson }) => ({ ...word, unitId: unit.id, lessonId: lesson.id, lessonTitle: `${unit.title} / ${lesson.title}` })), null, null, true)}
       `;
-
       document.getElementById('boxQuizBtn')?.addEventListener('click', () => startQuiz({ type: 'box', boxId: box.id, unitId: state.view.unitId, lessonId: state.view.lessonId }));
       bindTableEvents(container);
     }
 
-    function renderWordsTableSection(title, words, defaultUnitId, defaultLessonId, showLocation = false) {
+    function renderWordsTableSection(title, words, defaultUnitId, defaultLessonId, showLocation) {
       return `
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
-          <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <h4 class="font-extrabold text-sm sm:text-base">${title}</h4>
-            <span class="text-xs text-slate-500 dark:text-slate-400">${words.length} كلمة</span>
+        <div class="vintage-card rounded overflow-hidden">
+          <div class="px-5 py-3 border-b border-[var(--rule)] flex items-center justify-between">
+            <h4 class="font-bold text-base">${title}</h4>
+            <span class="text-xs text-[var(--muted)]">${words.length} كلمة</span>
           </div>
-          ${words.length === 0
-            ? '<div class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">لا توجد كلمات هنا بعد.</div>'
+          ${!words.length
+            ? '<div class="p-8 text-center text-sm text-[var(--muted)]">لا توجد كلمات هنا بعد.</div>'
             : `<div class="overflow-x-auto"><table class="w-full text-right text-sm">
-                <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400">
+                <thead class="border-b border-[var(--rule)] text-xs text-[var(--muted)]">
                   <tr>
-                    <th class="py-3 px-4 font-bold">الكلمة (EN)</th>
-                    <th class="py-3 px-4 font-bold">المعنى (AR)</th>
-                    ${showLocation ? '<th class="py-3 px-4 font-bold">المكان</th>' : ''}
-                    <th class="py-3 px-4 font-bold">الصندوق</th>
-                    <th class="py-3 px-4 font-bold">تحكم</th>
+                    <th class="py-3 px-4">الكلمة (EN)</th>
+                    <th class="py-3 px-4">المعنى (AR)</th>
+                    ${showLocation ? '<th class="py-3 px-4">المكان</th>' : ''}
+                    <th class="py-3 px-4">الصندوق</th>
+                    <th class="py-3 px-4">تحكم</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody class="divide-y divide-[var(--rule)]/40">
                   ${words.map(w => {
                     const uId = w.unitId || defaultUnitId;
                     const lId = w.lessonId || defaultLessonId;
                     return `
                       <tr>
-                        <td class="py-3 px-4 font-bold" dir="ltr">${escapeHtml(w.en)}</td>
-                        <td class="py-3 px-4">${escapeHtml(w.ar)}</td>
-                        ${showLocation ? `<td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(w.lessonTitle || '')}</td>` : ''}
+                        <td class="py-3 px-4 en-font text-lg font-bold" dir="ltr">${escapeHtml(w.en)}</td>
+                        <td class="py-3 px-4 font-bold">${escapeHtml(w.ar)}</td>
+                        ${showLocation ? `<td class="py-3 px-4 text-xs text-[var(--muted)]">${escapeHtml(w.lessonTitle || '')}</td>` : ''}
                         <td class="py-3 px-4">
-                          <select data-move-box data-u="${uId}" data-l="${lId}" data-w="${w.id}" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-bold">
+                          <select data-move-box data-u="${uId}" data-l="${lId}" data-w="${w.id}" class="vintage-btn rounded px-2 py-1 text-xs font-bold">
                             ${BOXES.map(opt => `<option value="${opt.id}" ${opt.id === w.box ? 'selected' : ''}>${opt.label}</option>`).join('')}
                           </select>
                         </td>
-                        <td class="py-3 px-4 whitespace-nowrap">
-                          <button type="button" data-edit-w data-u="${uId}" data-l="${lId}" data-w="${w.id}" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs" title="تعديل">✏️</button>
-                          <button type="button" data-del-w data-u="${uId}" data-l="${lId}" data-w="${w.id}" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs" title="حذف">🗑️</button>
+                        <td class="py-3 px-4 whitespace-nowrap space-x-1 space-x-reverse">
+                          <button type="button" data-edit-w data-u="${uId}" data-l="${lId}" data-w="${w.id}" class="vintage-btn px-2 py-1 rounded text-xs">تعديل</button>
+                          <button type="button" data-del-w data-u="${uId}" data-l="${lId}" data-w="${w.id}" class="vintage-btn px-2 py-1 rounded text-xs">حذف</button>
                         </td>
                       </tr>
                     `;
@@ -512,15 +618,14 @@
 
     function bindTableEvents(container) {
       container.querySelectorAll('[data-move-box]').forEach(sel => sel.addEventListener('change', () => {
-        const lesson = getLesson(sel.getAttribute('data-u'), sel.getAttribute('data-l'));
-        const word = lesson?.words.find(x => x.id === sel.getAttribute('data-w'));
+        const word = getLesson(sel.dataset.u, sel.dataset.l)?.words.find(x => x.id === sel.dataset.w);
         if (word) { word.box = sel.value; saveState(); renderBoxesStrip(); showToast('تم نقل الكلمة وحفظها تلقائياً'); }
       }));
-      container.querySelectorAll('[data-edit-w]').forEach(btn => btn.addEventListener('click', () => openWordModal(btn.getAttribute('data-u'), btn.getAttribute('data-l'), btn.getAttribute('data-w'))));
-      container.querySelectorAll('[data-del-w]').forEach(btn => btn.addEventListener('click', () => {
-        const lesson = getLesson(btn.getAttribute('data-u'), btn.getAttribute('data-l'));
+      container.querySelectorAll('[data-edit-w]').forEach(b => b.addEventListener('click', () => openWordModal(b.dataset.u, b.dataset.l, b.dataset.w)));
+      container.querySelectorAll('[data-del-w]').forEach(b => b.addEventListener('click', () => {
+        const lesson = getLesson(b.dataset.u, b.dataset.l);
         if (!lesson) return;
-        lesson.words = lesson.words.filter(x => x.id !== btn.getAttribute('data-w'));
+        lesson.words = lesson.words.filter(x => x.id !== b.dataset.w);
         saveState(); render(); showToast('تم حذف الكلمة');
       }));
     }
@@ -529,12 +634,12 @@
       let pool = [];
       if (scope.type === 'unit') {
         const u = getUnit(scope.unitId);
-        if (u) u.lessons.forEach(l => l.words.forEach(w => pool.push({ word: w, unitId: u.id, lessonId: l.id })));
+        u?.lessons.forEach(l => l.words.forEach(w => pool.push({ word: w, unitId: u.id, lessonId: l.id })));
       } else if (scope.type === 'lesson') {
         const l = getLesson(scope.unitId, scope.lessonId);
-        if (l) l.words.forEach(w => pool.push({ word: w, unitId: scope.unitId, lessonId: l.id }));
+        l?.words.forEach(w => pool.push({ word: w, unitId: scope.unitId, lessonId: l.id }));
       } else if (scope.type === 'box') {
-        pool = getScopedWords().filter(item => item.word.box === scope.boxId).map(item => ({ word: item.word, unitId: item.unit.id, lessonId: item.lesson.id }));
+        pool = getScopedWords().filter(i => i.word.box === scope.boxId).map(i => ({ word: i.word, unitId: i.unit.id, lessonId: i.lesson.id }));
       }
       if (!pool.length) { showToast('لا توجد كلمات لتسميعها في هذا النطاق.'); return; }
       quizQueue = pool.sort(() => Math.random() - 0.5);
@@ -546,35 +651,36 @@
     function renderQuizView(container) {
       const current = quizQueue[quizIndex];
       if (!current) {
-        container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center space-y-4"><h3 class="text-xl font-extrabold">خلصت التسميع!</h3><p class="text-sm text-slate-500 dark:text-slate-400">كل نقل لصندوق اتحفظ تلقائياً.</p><button id="backAfterQuiz" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">رجوع</button></div>`;
-        document.getElementById('backAfterQuiz').addEventListener('click', () => { state.view.mode = state.view.unitId ? 'unit' : 'home'; saveState(); render(); });
+        container.innerHTML = `<div class="vintage-card rounded p-8 text-center space-y-4"><h3 class="text-xl font-bold">انتهى التسميع</h3><p class="text-sm text-[var(--muted)]">تم حفظ جميع التغييرات تلقائياً.</p><button id="backAfterQuiz" type="button" class="vintage-btn-primary px-5 py-2 rounded text-sm font-bold">رجوع</button></div>`;
+        document.getElementById('backAfterQuiz').onclick = () => { state.view.mode = state.view.unitId ? 'unit' : 'home'; saveState(); render(); };
         return;
       }
       const promptText = state.view.direction === 'en-ar' ? current.word.en : current.word.ar;
       const answerText = state.view.direction === 'en-ar' ? current.word.ar : current.word.en;
+      const unitTitle = getUnit(current.unitId)?.title || '';
+      const lessonTitle = getLesson(current.unitId, current.lessonId)?.title || '';
 
       container.innerHTML = `
-        <div class="max-w-xl mx-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-6 shadow-xs">
-          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>بطاقة ${quizIndex + 1} من ${quizQueue.length}</span>
-            <button id="toggleDirBtn" type="button" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">الاتجاه: ${state.view.direction === 'en-ar' ? 'EN → AR' : 'AR → EN'}</button>
+        <div class="vintage-card max-w-xl mx-auto rounded p-6 space-y-5">
+          <div class="flex items-center justify-between text-xs text-[var(--muted)] font-bold">
+            <span>بطاقة ${quizIndex + 1} من ${quizQueue.length} • ${escapeHtml(unitTitle)} / ${escapeHtml(lessonTitle)}</span>
+            <button id="toggleDirBtn" type="button" class="vintage-btn px-2.5 py-1 rounded">${state.view.direction === 'en-ar' ? 'EN ← AR' : 'AR ← EN'}</button>
           </div>
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-8 text-center space-y-3 min-h-[180px] flex flex-col items-center justify-center">
-            <div class="text-2xl sm:text-3xl font-extrabold" dir="${state.view.direction === 'en-ar' ? 'ltr' : 'rtl'}">${escapeHtml(promptText)}</div>
-            ${quizRevealed ? `<div class="text-lg sm:text-xl font-bold text-indigo-600 dark:text-indigo-400" dir="${state.view.direction === 'en-ar' ? 'rtl' : 'ltr'}">${escapeHtml(answerText)}</div>` : `<button id="revealBtn" type="button" class="mt-2 px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">إظهار المعنى</button>`}
+          <div class="rounded border border-[var(--rule)] bg-[var(--paper)] p-7 text-center min-h-[175px] flex flex-col items-center justify-center gap-3">
+            <div class="${state.view.direction === 'en-ar' ? 'en-font text-3xl' : 'text-2xl'} font-bold" dir="${state.view.direction === 'en-ar' ? 'ltr' : 'rtl'}">${escapeHtml(promptText)}</div>
+            ${quizRevealed ? `<div class="${state.view.direction === 'en-ar' ? 'text-xl' : 'en-font text-2xl'} font-bold text-[var(--accent)]" dir="${state.view.direction === 'en-ar' ? 'rtl' : 'ltr'}">${escapeHtml(answerText)}</div>` : `<button id="revealBtn" type="button" class="vintage-btn-primary px-5 py-1.5 rounded text-sm font-bold">إظهار المعنى</button>`}
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            ${BOXES.map(b => `<button type="button" data-quiz-box="${b.id}" class="py-2.5 px-2 rounded-xl border text-xs font-extrabold transition hover:scale-[1.02] ${b.badge}">${b.label}</button>`).join('')}
+            ${BOXES.map(b => `<button type="button" data-quiz-box="${b.id}" class="rounded border px-2 py-2 text-xs font-bold ${b.stamp}">${b.label}</button>`).join('')}
           </div>
         </div>
       `;
-
-      document.getElementById('toggleDirBtn').addEventListener('click', () => { state.view.direction = state.view.direction === 'en-ar' ? 'ar-en' : 'en-ar'; saveState(); renderQuizView(container); });
+      document.getElementById('toggleDirBtn').onclick = () => { state.view.direction = state.view.direction === 'en-ar' ? 'ar-en' : 'en-ar'; saveState(); renderQuizView(container); };
       document.getElementById('revealBtn')?.addEventListener('click', () => { quizRevealed = true; renderQuizView(container); });
-      container.querySelectorAll('[data-quiz-box]').forEach(btn => btn.addEventListener('click', () => {
-        current.word.box = btn.getAttribute('data-quiz-box');
+      container.querySelectorAll('[data-quiz-box]').forEach(btn => btn.onclick = () => {
+        current.word.box = btn.dataset.quizBox;
         saveState(); renderBoxesStrip(); quizIndex += 1; quizRevealed = false; renderQuizView(container);
-      }));
+      });
     }
 
     function openModal(html) {
@@ -587,20 +693,20 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
     function openUnitModal(unitId = null) {
-      const existing = unitId ? getUnit(unitId) : null;
+      const ex = unitId ? getUnit(unitId) : null;
       openModal(`
-        <h3 class="text-base font-extrabold">${existing ? 'تعديل الوحدة' : 'إضافة وحدة جديدة'}</h3>
-        <input id="unitTitleInput" type="text" value="${escapeHtml(existing?.title || '')}" placeholder="مثال: الوحدة الثانية" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+        <h3 class="text-lg font-bold">${ex ? 'تعديل الوحدة' : 'إضافة وحدة جديدة'}</h3>
+        <input id="unitTitleInput" type="text" value="${escapeHtml(ex?.title || '')}" placeholder="مثال: الوحدة الثانية" class="w-full rounded border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-sm font-bold" />
         <div class="flex justify-end gap-2">
-          <button id="cancelModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-          <button id="saveUnitModal" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">حفظ</button>
+          <button id="cancelModal" type="button" class="vintage-btn px-4 py-1.5 rounded text-sm font-bold">إلغاء</button>
+          <button id="saveUnitModal" type="button" class="vintage-btn-primary px-4 py-1.5 rounded text-sm font-bold">حفظ</button>
         </div>
       `);
       document.getElementById('cancelModal').onclick = closeModal;
       document.getElementById('saveUnitModal').onclick = () => {
         const title = document.getElementById('unitTitleInput').value.trim();
         if (!title) return;
-        if (existing) existing.title = title;
+        if (ex) ex.title = title;
         else state.units.push({ id: uid(), title, lessons: [] });
         saveState(); closeModal(); render(); showToast('تم الحفظ تلقائياً');
       };
@@ -615,20 +721,20 @@
 
     function openLessonModal(unitId, lessonId = null) {
       const unit = getUnit(unitId);
-      const existing = lessonId ? getLesson(unitId, lessonId) : null;
+      const ex = lessonId ? getLesson(unitId, lessonId) : null;
       openModal(`
-        <h3 class="text-base font-extrabold">${existing ? 'تعديل الدرس' : 'إضافة درس جديد'}</h3>
-        <input id="lessonTitleInput" type="text" value="${escapeHtml(existing?.title || '')}" placeholder="مثال: الدرس الأول" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+        <h3 class="text-lg font-bold">${ex ? 'تعديل الدرس' : 'إضافة درس جديد'}</h3>
+        <input id="lessonTitleInput" type="text" value="${escapeHtml(ex?.title || '')}" placeholder="مثال: الدرس الأول كلمات" class="w-full rounded border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-sm font-bold" />
         <div class="flex justify-end gap-2">
-          <button id="cancelModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-          <button id="saveLessonModal" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">حفظ</button>
+          <button id="cancelModal" type="button" class="vintage-btn px-4 py-1.5 rounded text-sm font-bold">إلغاء</button>
+          <button id="saveLessonModal" type="button" class="vintage-btn-primary px-4 py-1.5 rounded text-sm font-bold">حفظ</button>
         </div>
       `);
       document.getElementById('cancelModal').onclick = closeModal;
       document.getElementById('saveLessonModal').onclick = () => {
         const title = document.getElementById('lessonTitleInput').value.trim();
         if (!title || !unit) return;
-        if (existing) existing.title = title;
+        if (ex) ex.title = title;
         else unit.lessons.push({ id: uid(), title, words: [] });
         saveState(); closeModal(); render(); showToast('تم الحفظ تلقائياً');
       };
@@ -644,19 +750,19 @@
 
     function openWordModal(unitId, lessonId, wordId = null) {
       const lesson = getLesson(unitId, lessonId);
-      const existing = wordId ? lesson?.words.find(w => w.id === wordId) : null;
+      const ex = wordId ? lesson?.words.find(w => w.id === wordId) : null;
       openModal(`
-        <h3 class="text-base font-extrabold">${existing ? 'تعديل كلمة' : 'إضافة كلمة جديدة'}</h3>
+        <h3 class="text-lg font-bold">${ex ? 'تعديل كلمة' : 'إضافة كلمة جديدة'}</h3>
         <div class="space-y-3">
-          <input id="wordEnInput" type="text" dir="ltr" value="${escapeHtml(existing?.en || '')}" placeholder="الكلمة بالإنجليزي" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
-          <input id="wordArInput" type="text" value="${escapeHtml(existing?.ar || '')}" placeholder="المعنى بالعربي" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
-          <select id="wordBoxInput" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-bold">
-            ${BOXES.map(b => `<option value="${b.id}" ${(existing?.box || 'lost') === b.id ? 'selected' : ''}>${b.label}</option>`).join('')}
+          <input id="wordEnInput" type="text" dir="ltr" value="${escapeHtml(ex?.en || '')}" placeholder="الكلمة بالإنجليزي" class="w-full rounded border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-sm font-bold en-font" />
+          <input id="wordArInput" type="text" value="${escapeHtml(ex?.ar || '')}" placeholder="المعنى بالعربي" class="w-full rounded border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-sm font-bold" />
+          <select id="wordBoxInput" class="vintage-btn w-full rounded px-3 py-2 text-sm font-bold">
+            ${BOXES.map(b => `<option value="${b.id}" ${(ex?.box || 'lost') === b.id ? 'selected' : ''}>${b.label}</option>`).join('')}
           </select>
         </div>
         <div class="flex justify-end gap-2">
-          <button id="cancelModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-          <button id="saveWordModal" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">حفظ</button>
+          <button id="cancelModal" type="button" class="vintage-btn px-4 py-1.5 rounded text-sm font-bold">إلغاء</button>
+          <button id="saveWordModal" type="button" class="vintage-btn-primary px-4 py-1.5 rounded text-sm font-bold">حفظ</button>
         </div>
       `);
       document.getElementById('cancelModal').onclick = closeModal;
@@ -665,22 +771,22 @@
         const ar = document.getElementById('wordArInput').value.trim();
         const box = document.getElementById('wordBoxInput').value;
         if (!en || !ar || !lesson) return;
-        if (existing) { existing.en = en; existing.ar = ar; existing.box = box; }
+        if (ex) { ex.en = en; ex.ar = ar; ex.box = box; }
         else lesson.words.push({ id: uid(), en, ar, box });
         saveState(); closeModal(); render(); showToast('تم حفظ الكلمة تلقائياً');
       };
     }
 
     function exportJson() {
-      const payload = { app: 'vocab-tracker', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), units: state.units };
+      const payload = { app: 'vocab-classic', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), units: state.units };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `vocab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `vocab-classic-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('تم تصدير ملف JSON بنجاح');
+      showToast('تم تصدير ملف JSON');
     }
 
     function handleImportFile(e) {
@@ -694,24 +800,23 @@
           if (!Array.isArray(parsed.units)) { showToast('ملف JSON غير صالح.'); return; }
           pendingImportData = parsed.units;
           openModal(`
-            <h3 class="text-base font-extrabold">استيراد ملف الكلمات</h3>
-            <div class="grid grid-cols-1 gap-2">
-              <button id="mergeImportBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 text-white text-sm font-bold text-right">دمج مع كلماتي الحالية (تجنب التكرار)</button>
-              <button id="replaceImportBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 text-white text-sm font-bold text-right">استبدال الكل</button>
+            <h3 class="text-lg font-bold">استيراد ملف الكلمات</h3>
+            <p class="text-xs text-[var(--muted)]">التاريخ: ${escapeHtml(parsed.exportedAt || 'غير محدد')} • الإصدار: ${escapeHtml(parsed.schemaVersion || 1)}</p>
+            <div class="space-y-2">
+              <button id="mergeImportBtn" type="button" class="vintage-btn-primary w-full py-2.5 px-4 rounded text-sm font-bold text-right">دمج مع البيانات الحالية (تجنب التكرار)</button>
+              <button id="replaceImportBtn" type="button" class="vintage-btn w-full py-2.5 px-4 rounded text-sm font-bold text-right">استبدال الكل</button>
             </div>
           `);
           document.getElementById('mergeImportBtn').onclick = () => applyImport('merge');
           document.getElementById('replaceImportBtn').onclick = () => applyImport('replace');
-        } catch (err) {
-          showToast('تعذر قراءة ملف JSON.');
-        }
+        } catch (_) { showToast('تعذر قراءة ملف JSON.'); }
       };
       reader.readAsText(file);
     }
 
     function applyImport(mode) {
       if (!Array.isArray(pendingImportData)) return;
-      const normalizedUnits = pendingImportData.map(u => ({
+      const normalized = pendingImportData.map(u => ({
         id: String(u.id || uid()),
         title: String(u.title || 'وحدة مستوردة'),
         lessons: Array.isArray(u.lessons) ? u.lessons.map(l => ({
@@ -722,63 +827,59 @@
       }));
 
       if (mode === 'replace') {
-        state.units = normalizedUnits;
+        state.units = normalized;
       } else {
-        normalizedUnits.forEach(impUnit => {
-          const existingUnit = state.units.find(u => u.title.trim() === impUnit.title.trim());
-          if (!existingUnit) { state.units.push(impUnit); return; }
-          impUnit.lessons.forEach(impLesson => {
-            const existingLesson = existingUnit.lessons.find(l => l.title.trim() === impLesson.title.trim());
-            if (!existingLesson) { existingUnit.lessons.push(impLesson); return; }
-            impLesson.words.forEach(impWord => {
-              const exists = existingLesson.words.some(w => w.en.toLowerCase() === impWord.en.toLowerCase() && w.ar.trim() === impWord.ar.trim());
-              if (!exists) existingLesson.words.push(impWord);
+        normalized.forEach(impU => {
+          const exU = state.units.find(u => u.title.trim() === impU.title.trim());
+          if (!exU) { state.units.push(impU); return; }
+          impU.lessons.forEach(impL => {
+            const exL = exU.lessons.find(l => l.title.trim() === impL.title.trim());
+            if (!exL) { exU.lessons.push(impL); return; }
+            impL.words.forEach(impW => {
+              const dup = exL.words.some(w => w.en.toLowerCase() === impW.en.toLowerCase() && w.ar.trim() === impW.ar.trim());
+              if (!dup) exL.words.push(impW);
             });
           });
         });
       }
-
       pendingImportData = null;
       state.view.mode = 'home'; state.view.unitId = null; state.view.lessonId = null;
       saveState(); closeModal(); render();
-      showToast(mode === 'replace' ? 'تم استبدال البيانات وحفظها' : 'تم دمج الكلمات بدون تكرار');
+      showToast(mode === 'replace' ? 'تم استبدال البيانات' : 'تم الدمج بدون تكرار');
     }
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // تسجيل Service Worker بسيط للكاش عند النشر على HTTPS/localhost
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      const swCode = `
-        const CACHE = 'vocabtree-v1';
-        self.addEventListener('install', e => {
-          e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']).catch(() => {})));
-          self.skipWaiting();
-        });
-        self.addEventListener('fetch', e => {
-          if (e.request.method !== 'GET') return;
-          e.respondWith(
-            caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
-              const copy = res.clone();
-              caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-              return res;
-            }).catch(() => cached))
-          );
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      const swUrl = URL.createObjectURL(swBlob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
     window.addEventListener('online', updateConnectionBadge);
     window.addEventListener('offline', updateConnectionBadge);
 
-    document.getElementById('brandHomeBtn').addEventListener('click', () => { state.view.mode = 'home'; state.view.unitId = null; state.view.lessonId = null; saveState(); render(); });
-    document.getElementById('exportBtn').addEventListener('click', exportJson);
-    document.getElementById('importInput').addEventListener('change', handleImportFile);
-    document.getElementById('themeToggleBtn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); });
+    document.getElementById('brandHomeBtn').onclick = () => { state.view.mode = 'home'; state.view.unitId = null; state.view.lessonId = null; saveState(); render(); };
+    document.getElementById('exportBtn').onclick = exportJson;
+    document.getElementById('importInput').onchange = handleImportFile;
+    document.getElementById('themeToggleBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); };
+    document.getElementById('helpBtn').onclick = () => openModal(`
+      <h3 class="text-lg font-bold">تنبيهات الحفظ والاستخدام</h3>
+      <ul class="list-disc pr-5 space-y-2 text-sm">
+        <li><strong>مسح بيانات التطبيق/الموقع</strong> من إعدادات أندرويد أو المتصفح يفرّغ الذاكرة الداخلية نهائياً.</li>
+        <li>صدّر ملف <strong>JSON</strong> بانتظام وأرسله لنفسك على واتساب/تليجرام كنسخة احتياطية.</li>
+        <li>لفتح زر <strong>تثبيت</strong> في Chrome، ارفع <code>manifest.json</code> و<code>sw.js</code> بجانب <code>index.html</code>.</li>
+      </ul>
+      <div class="flex justify-end"><button id="closeHelp" type="button" class="vintage-btn-primary px-4 py-1.5 rounded text-sm font-bold">حسناً</button></div>
+    `);
+    document.addEventListener('click', (e) => {
+      if (e.target.id === 'closeHelp') closeModal();
+      const dd = document.getElementById('searchResultsDropdown');
+      const inp = document.getElementById('globalSearchInput');
+      if (dd && inp && !dd.contains(e.target) && e.target !== inp) dd.classList.add('hidden');
+    });
+    document.getElementById('globalSearchInput').addEventListener('input', (e) => renderSearchResults(e.target.value));
+    document.getElementById('globalSearchInput').addEventListener('focus', (e) => { if (e.target.value.trim()) renderSearchResults(e.target.value); });
 
     render();
   </script>
