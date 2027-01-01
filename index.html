@@ -46,6 +46,10 @@ dialog{margin:auto;width:min(92vw,440px);border:1px solid #8885;border-radius:24
 dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}form{display:grid;gap:10px}
 #toast{position:fixed;bottom:100px;inset-inline:16px;text-align:center;background:var(--ink);color:var(--bg);padding:10px;border-radius:16px;z-index:4}
 [hidden]{display:none!important}
+.ring.count{width:130px;height:130px}.tap{width:120px;height:120px}
+.zikr{font-size:1.05rem;font-weight:700;gap:2px;padding:12px}.zikr hr{border:0;border-top:1px solid var(--line)}
+textarea{font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:10px;width:100%}
+td{overflow-wrap:anywhere}button:disabled{opacity:.35}
 .tile.pri{background:linear-gradient(120deg,var(--a),var(--b))}
 </style>
 </head><body>
@@ -95,22 +99,25 @@ const ORD=['الأولى','الثانية','الثالثة','الرابعة','ا
 if(!get('vocab_p12')){while(data.units.length<12)data.units.push({id:uid(),title:'الوحدة '+ORD[data.units.length],lessons:[]});save();put('vocab_p12','1')}
 const num=k=>Number(get(k))||0;
 function beep(){if(get('vocab_mute'))return;try{beep.c||=new AudioContext;const o=beep.c.createOscillator(),g=beep.c.createGain();o.frequency.value=620;g.gain.value=.06;o.connect(g).connect(beep.c.destination);o.start();o.stop(beep.c.currentTime+.05)}catch{}}
-const ordered=b=>scoped().filter(x=>!b||x.w.box===b).sort((a,c)=>a.w.at-c.w.at);
+const ordered=b=>b?scoped().filter(x=>x.w.box===b).sort((a,c)=>a.w.at-c.w.at):scoped();
 const move=(w,b)=>{if(w.box!==b){w.box=b;w.at=Date.now()}};
 const ids_=x=>`data-u="${x.u.id}" data-l="${x.l.id}" data-w="${x.w.id}"`;
 const opts=sel=>Object.entries(BOX).map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n}</option>`).join('');
-const table=rows=>`<div class="row">${btn('pen','✎ تعديل',"",v.ed?'pri':'')}${rows.length?btn('range','التسميع','','pri'):''}${v.l?btn('addword','+ كلمة'):''}</div>`+(rows.length?`<div class="tbl"><table dir="ltr"><tr><th>#</th><th>Word</th><th>Meaning</th><th>Source</th>${v.ed?'<th>✎</th>':''}</tr>${rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.w.en)}</td><td dir="rtl">${esc(x.w.ar)}</td><td dir="rtl"><small>${esc(x.l.title)}<br>${esc(x.u.title)}</small></td>${v.ed?`<td><select data-move ${ids_(x)}>${opts(x.w.box)}</select><div class="row">${btn('editword','تعديل',ids_(x))}${btn('delword','حذف',ids_(x))}</div></td>`:''}</tr>`).join('')}</table></div>`:'<div class="card">لا توجد كلمات هنا بعد.</div>')+``;
+const table=(rows,srch)=>`<div class="row">${btn('pen',v.ed?'✓ خلصت':'✎ تعديل','',v.ed?'pri':'')}${rows.length&&!srch?btn('range','التسميع','','pri'):''}${v.l&&!srch?btn('addword','+ كلمة')+btn('bulk','+ بالجملة'):''}</div>`+(rows.length?`<div class="tbl"><table dir="ltr"><tr><th>#</th><th>Word</th><th>Meaning</th><th>${v.ed?'Edit':'Source'}</th></tr>${rows.map((x,i)=>`<tr><td>${i+1}</td><td dir="auto">${esc(x.w.en)}</td><td dir="auto">${esc(x.w.ar)}</td><td dir="rtl">${v.ed?btn('editword','✎',ids_(x)+' aria-label="تعديل"'):`<small>${esc(x.l.title)}<br>${esc(x.u.title)}</small>`}</td></tr>`).join('')}</table></div>`:'<div class="card">لا توجد كلمات هنا.</div>');
 const pct=w=>w.length?Math.round(100*w.filter(x=>x.box==='done').length/w.length):0;
 const tile=(a,body,x='',c='')=>btn(a,body,x,'tile '+c);
 const boxes=()=>{const n=scoped().length||1;return `<div class="bento">${Object.keys(BOX).map(k=>{const c=ordered(k).length;return tile('box',`<small>${BOX[k]}</small><b>${c}</b><span class="bar"><i style="width:${100*c/n}%"></i></span>`,`data-b="${k}"`,k)}).join('')}</div>`};
 function quizView(){
- const Q=v.q,cur=all().find(x=>x.w.id===Q.ids[Q.i]);
- if(!cur&&Q.i<Q.ids.length){Q.i++;return quizView()}
- if(!cur)return `<div class="card"><h1>🎉</h1><h2>خلصت التسميع</h2></div>`;
- const front=Q.en?cur.w.en:cur.w.ar,back=Q.en?cur.w.ar:cur.w.en;
- return `<span class="bar"><i style="width:${100*(Q.i+1)/Q.ids.length}%"></i></span><div class="row"><b>كلمة رقم ${Q.nums[Q.i]}</b><span class="mut">دوس للقلب، واسحب للتالي</span></div>
+ const Q=v.q,words=new Map(all().map(x=>[x.w.id,x.w]));
+ if(Q.ids.some(i=>!words.has(i))){Q.nums=Q.nums.filter((_,k)=>words.has(Q.ids[k]));Q.ids=Q.ids.filter(i=>words.has(i))}
+ Q.i=Math.max(0,Math.min(Q.i,Q.ids.length));
+ const cur=words.get(Q.ids[Q.i]);
+ if(!cur){const list=Q.ids.map(i=>words.get(i)),left=list.filter(w=>w.box!=='done').length;
+  return `<div class="card"><h1>🎉</h1><h2>خلصت التسميع</h2><p>${list.length} كلمة</p>${Object.entries(BOX).map(([k,n])=>`<div>${n}: <b>${list.filter(w=>w.box===k).length}</b></div>`).join('')}</div>${left?btn('wrong',`راجع اللي مش تمام (${left})`,'','wide pri'):''}${btn('again','عيد من الأول','','wide')}${Q.ids.length?btn('prev','→ السابق','','wide'):''}`}
+ const front=Q.en?cur.en:cur.ar,back=Q.en?cur.ar:cur.en;
+ return `<span class="bar"><i style="width:${100*(Q.i+1)/Q.ids.length}%"></i></span><div class="row"><b>كلمة رقم ${Q.nums[Q.i]}</b><span class="mut">${Q.i+1} من ${Q.ids.length}</span></div>
  <div class="flip ${Q.show?'on':''}" data-a="show"><div class="inner"><div class="face card" dir="auto">${esc(front)}</div><div class="face back card" dir="auto">${esc(back)}</div></div></div>
- ${btn('next','التالي ←','','wide pri')}<div class="row">${Object.entries(BOX).map(([k,n])=>btn('grade',n,`data-b="${k}"`,cur.w.box===k?'pri':'')).join('')}</div>`;
+ <div class="bento">${btn('prev','→ السابق',Q.i?'':'disabled','wide')}${btn('next','التالي ←','','wide pri')}</div><div class="mut" style="text-align:center">دوس على الكارت يتقلب. اختيار صندوق ينقلك للتالي.</div><div class="row">${Object.entries(BOX).map(([k,n])=>btn('grade',n,`data-b="${k}"`,cur.box===k?'pri':'')).join('')}</div>`;
 }
 
 function page(){
@@ -119,15 +126,15 @@ function page(){
  <div class="bento">${tile('tree',`<span>🚀</span><h2>الأساسي</h2><small>${data.units.length} وحدة</small>`,'','pri full')}${tile('go',`<small>مجموع الكلمات</small><b>${w.length}</b><small>افتح الصناديق</small>`,'data-p="app"')}${tile('go','<b>📿</b><span>خدلك شوية حسنات</span>','data-p="good"')}</div>`}
  if(v.p==='settings')return `<h2>الإعدادات</h2>${btn('theme',data.theme==='dark'?'الوضع: ليلي':'الوضع: نهاري','','wide')}${btn('mute',get('vocab_mute')?'الصوت: مقفول':'الصوت: شغال','','wide')}${btn('export','تصدير نسخة احتياطية','','wide')}${btn('import','استيراد','','wide')}<div class="card">الحفظ تلقائي على هذا الجهاز. صدّر نسخة من وقت للتاني.</div>`;
  if(v.p==='good')return `<h2>خدلك شوية حسنات</h2>${btn('go','سبحة إلكترونية','data-p="tasbih"','wide pri')}${btn('go','أذكار وأدعية','data-p="azkar"','wide')}`;
- if(v.p==='tasbih')return `<h2>السبحة</h2><div class="ring count" style="--p:${(num('vocab_count')%33)/33*100}%"><b>${num('vocab_count')}</b></div>${btn('count','سبّح','','tap pri')}${btn('zero','تصفير')}`;
+ if(v.p==='tasbih')return `<h2>السبحة</h2><div class="card zikr"><div>سبحان الله</div><div>والحمد لله</div><div>ولا إله إلا الله</div><div>والله أكبر</div><hr><div>أستغفر الله</div><div>اللهم صلِّ على محمد</div></div><div class="ring count" style="--p:${(num('vocab_count')%33)/33*100}%"><b>${num('vocab_count')}</b></div>${btn('count','سبّح','','tap pri')}${btn('zero','تصفير')}`;
  if(v.p==='azkar'){const i=num('vocab_azkar')%5;return `<img class="azk" src="images/azkar${i+1}.jpg" alt="أذكار وأدعية"><div class="row">${btn('az','→ السابق','data-d="4"')}<b>${i+1} / 5</b>${btn('az','التالي ←','data-d="1"')}</div>`}
  if(v.q)return quizView();
  const U=unit(v.u),L=lesson(v.u,v.l);
  const search=`<input id="search" type="search" placeholder="ابحث في الكلمات" value="${esc(q)}">`;
- const t=q.trim().toLowerCase(),found=()=>table(scoped().filter(x=>(x.w.en+' '+x.w.ar).toLowerCase().includes(t)));
- if(v.b){return `<div class="card">صندوق ${BOX[v.b]}</div>${table(ordered(v.b))}`}
- if(v.uw)return `<div class="card">${esc(L?'جدول '+L.title:'كلمات '+U.title)}</div>${table(ordered())}`;
- if(U)return `${search}<div class="card">${esc(U.title)}</div>${t?found():`${boxes()}${btn('words','كلمات الوحدة','','wide pri')}<div class="row"><b>الدروس</b>${btn('pen','✎','aria-label="تعديل الدروس"')}${v.ed?btn('addlesson','+ درس'):''}</div>${U.lessons.map(l=>`<div class="card">${btn('lesson',esc(l.title)+' ('+l.words.length+')',`data-l="${l.id}"`)}${v.ed?`<div class="row">${tools('lesson',`data-u="${U.id}" data-l="${l.id}"`)}</div>`:''}</div>`).join('')||'<div class="card">دوس على القلم وأضف أول درس.</div>'}`}`;
+ const t=q.trim().toLowerCase(),found=()=>table(scoped().filter(x=>(x.w.en+' '+x.w.ar).toLowerCase().includes(t)),true);
+ if(v.b){return `<h2>صندوق ${BOX[v.b]}</h2>${table(ordered(v.b))}`}
+ if(v.uw)return `<h2>${esc(L?'جدول '+L.title:'كلمات '+U.title)}</h2>${table(ordered())}`;
+ if(U)return `${search}<h2>${esc(U.title)}</h2>${t?found():`${boxes()}${btn('words','كلمات الوحدة','','wide pri')}<div class="row"><b>الدروس</b>${btn('pen','✎','aria-label="تعديل الدروس"')}${v.ed?btn('addlesson','+ درس'):''}</div>${U.lessons.map(l=>`<div class="card">${btn('lesson',esc(l.title)+' ('+l.words.length+')',`data-l="${l.id}"`)}${v.ed?`<div class="row">${tools('lesson',`data-u="${U.id}" data-l="${l.id}"`)}</div>`:''}</div>`).join('')||'<div class="card">دوس على القلم وأضف أول درس.</div>'}`}`;
  if(v.pyr)return `<div class="row">${btn('pen','✎ تعديل','',v.ed?'pri':'')}${btn('addunit','+ وحدة')}</div><h2>وحداتك</h2><div class="bento">${data.units.map((u,i)=>{const w=u.lessons.flatMap(l=>l.words),p=pct(w);return `<div>${tile('unit',`<small>${i+1} ${p===100?'✅':''}</small><span>${esc(u.title)}</span><small>${w.length} كلمة · ${p}%</small><span class="bar"><i style="width:${p}%"></i></span>`,`data-u="${u.id}" style="width:100%"`)}${v.ed?`<div class="row">${tools('unit',`data-u="${u.id}"`)}</div>`:''}</div>`}).join('')}</div>`;
  return `${search}<h2>جدول المنهج</h2>${t?found():`${boxes()}${btn('pyr','وحداتك ←','','wide pri')}`}`;
 }
@@ -172,12 +179,19 @@ function act(a,s){
  if(a==='addword')return form('إضافة كلمة',[['en','الكلمة بالإنجليزي'],['ar','المعنى بالعربي'],['box','','lost']],o=>lesson(U.id,L.id).words.push({id:uid(),...o,at:Date.now()}),'draft_word');
  if(a==='editunit')return form('تعديل الوحدة',[['title','اسم الوحدة',U.title]],o=>Object.assign(unit(U.id),o));
  if(a==='editlesson')return form('تعديل الدرس',[['title','اسم الدرس',L.title]],o=>Object.assign(lesson(U.id,L.id),o));
- if(a==='editword')return form('تعديل الكلمة',[['en','الكلمة',W.en],['ar','المعنى',W.ar],['box','',W.box]],o=>{const w=lesson(U.id,L.id).words.find(w=>w.id===W.id);move(w,o.box);Object.assign(w,o)});
+ if(a==='editword'){form('تعديل الكلمة',[['en','الكلمة',W.en],['ar','المعنى',W.ar],['box','',W.box]],o=>{const w=lesson(U.id,L.id).words.find(w=>w.id===W.id);move(w,o.box);Object.assign(w,o)});;d.querySelector('form .row').insertAdjacentHTML('beforeend',btn('delword','حذف',`type="button" data-u="${U.id}" data-l="${L.id}" data-w="${W.id}"`));return}
+ if(a==='bulk'){d.innerHTML=`<form><h3>إضافة بالجملة</h3><p class="mut">كل سطر: الكلمة = المعنى</p><textarea id="bulk" rows="9" dir="auto" placeholder="book = كتاب&#10;pen = قلم">${esc(get('draft_bulk')||'')}</textarea><button type="button" class="pri" data-a="bulksave">إضافة</button><button type="button" data-a="close">إلغاء</button></form>`;$('#bulk').oninput=e=>put('draft_bulk',e.target.value);return d.showModal()}
+ if(a==='bulksave'){const bad=[];let n=0,dup=0,t=Date.now();
+  for(const row of $('#bulk').value.split('\n')){if(!row.trim())continue;const m=row.match(/^(.+?)\s*[=:\t]\s*(.+)$/)||row.match(/^(.+?)\s+[-–]\s+(.+)$/);
+   if(!m){bad.push(row);continue}const en=m[1].trim(),ar=m[2].trim();
+   if(L.words.some(w=>w.en.toLowerCase()===en.toLowerCase()&&w.ar===ar)){dup++;continue}L.words.push({id:uid(),en,ar,box:'lost',at:t+n});n++}
+  save();put('draft_bulk',bad.join('\n'));if(bad.length){$('#bulk').value=bad.join('\n')}else d.close();
+  render();return alert(`اتضاف ${n} كلمة${dup?`، ومتكرر ${dup}`:''}${bad.length?`، وفيه ${bad.length} سطر محتاج علامة =`:''}`)}
  if(a==='range'){const n=ordered(v.b).length;
-  d.innerHTML=`<form><h3>تسمّع من رقم كام لكام؟</h3><input name="a" type="number" min="1" max="${n}" value="1" aria-label="من"><input name="b" type="number" min="1" max="${n}" value="${n}" aria-label="إلى"><select name="d"><option value="">يظهر العربي وأسمّع الإنجليزي</option><option value="1">يظهر الإنجليزي وأسمّع العربي</option></select><select name="o"><option value="">بالترتيب</option><option value="1">عشوائي</option></select><button type="button" class="pri" data-a="start">ابدأ</button><button type="button" data-a="close">إلغاء</button></form>`;return d.showModal()}
+  d.innerHTML=`<form><h3>تسمّع من رقم كام لكام؟</h3><input name="a" type="number" min="1" max="${n}" value="1" aria-label="من"><input name="b" type="number" min="1" max="${n}" value="${n}" aria-label="إلى"><select name="d"><option value="">يظهر العربي وأسمّع الإنجليزي</option><option value="1">يظهر الإنجليزي وأسمّع العربي</option></select><select name="o"><option value="">بالترتيب</option><option value="1">عشوائي</option></select><button type="button" class="pri" data-a="start">ابدأ</button><button type="button" data-a="close">إلغاء</button></form>`;d.querySelector('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();act('start',{})}};return d.showModal()}
  if(a==='start'){const f=new FormData(d.querySelector('form')),r=ordered(v.b),from=Math.max(1,+f.get('a')||1),to=Math.min(r.length,+f.get('b')||r.length);
-  if(from>to)return;d.close();const part=r.slice(from-1,to).map((x,i)=>({id:x.w.id,n:from+i}));if(f.get('o'))for(let i=part.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[part[i],part[j]]=[part[j],part[i]]}nav({});v.q={ids:part.map(x=>x.id),nums:part.map(x=>x.n),i:0,show:false,en:!!f.get('d')}}
- if(a.startsWith('del')){if(!confirm('متأكد من الحذف؟'))return;
+  d.close();const part=r.slice(Math.min(from,to)-1,Math.max(from,to)).map((x,i)=>({id:x.w.id,n:Math.min(from,to)+i}));if(f.get('o'))for(let i=part.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[part[i],part[j]]=[part[j],part[i]]}nav({});v.q={ids:part.map(x=>x.id),nums:part.map(x=>x.n),i:0,show:false,en:!!f.get('d')}}
+ if(a.startsWith('del')){if(!confirm('متأكد من الحذف؟'))return;if(d.open)d.close();
   if(a==='delunit')data.units=data.units.filter(u=>u!==U);
   if(a==='dellesson')U.lessons=U.lessons.filter(l=>l!==L);
   if(a==='delword')L.words=L.words.filter(w=>w!==W);
@@ -196,7 +210,10 @@ function act(a,s){
  if(a==='pen')v.ed=!v.ed;
  if(a==='show'){v.q.show=!v.q.show;$('.flip').classList.toggle('on',v.q.show);put(VIEW,JSON.stringify(v));return}
  if(a==='next'){v.q.i++;v.q.show=false}
- if(a==='grade'){const x=all().find(x=>x.w.id===v.q.ids[v.q.i]);if(x){move(x.w,s.b);save()}}
+ if(a==='prev'){v.q.i--;v.q.show=false}
+ if(a==='again'){v.q.i=0;v.q.show=false}
+ if(a==='wrong'){const m=new Map(all().map(x=>[x.w.id,x.w.box])),keep=v.q.ids.map((id,k)=>[id,v.q.nums[k]]).filter(([id])=>m.get(id)!=='done');v.q={...v.q,ids:keep.map(x=>x[0]),nums:keep.map(x=>x[1]),i:0,show:false}}
+ if(a==='grade'){const x=all().find(x=>x.w.id===v.q.ids[v.q.i]);if(x){move(x.w,s.b);save()}v.q.i++;v.q.show=false}
  if(a==='theme'){data.theme=data.theme==='dark'?'light':'dark';save()}
  if(a==='mute')put('vocab_mute',get('vocab_mute')?'':'1');
  if(a==='count'){put('vocab_count',num('vocab_count')+1);navigator.vibrate?.(25)}
@@ -205,7 +222,7 @@ function act(a,s){
  render();
 }
 let X=0;addEventListener('touchstart',e=>X=e.touches[0].clientX,{passive:true});
-addEventListener('touchend',e=>{if(v.q&&e.target.closest('.flip')&&Math.abs(e.changedTouches[0].clientX-X)>70){e.preventDefault();act('next',{})}});
+addEventListener('touchend',e=>{if(v.q&&e.target.closest('.flip')&&Math.abs(e.changedTouches[0].clientX-X)>70){e.preventDefault();act(e.changedTouches[0].clientX<X?'next':'prev',{})}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset)});
 document.addEventListener('change',e=>{const s=e.target;if(!s.matches('[data-move]'))return;
  const w=lesson(s.dataset.u,s.dataset.l)?.words.find(w=>w.id===s.dataset.w);if(w){move(w,s.value);save();render();toast('تم النقل')}});
