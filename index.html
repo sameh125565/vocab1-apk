@@ -1,61 +1,61 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#2f4fd0">
-<title>مُسمّع الكلمات</title>
-<link rel="manifest" href="./manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1b46"><title>مُسمّع الكلمات</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#edf0f7;--card:#fff;--ink:#18213a;--mut:#5d6785;--line:#d5dbea;--ac:#2f4fd0}
-.dark{--bg:#131a2e;--card:#1c2540;--ink:#e9edf8;--mut:#9da8c8;--line:#313c60;--ac:#5a78ee}
+:root{--sky:#0d1b46;--paper:#f3e6c4;--ink:#2b2118;--gold:#d9ae4e;--navy:#122253}
+.light{--sky:#6f9ad3}
+.isl{--sky:#06352c;--navy:#0b4a3c}
 *{box-sizing:border-box;margin:0}
-body{font-family:'Readex Pro',Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
-header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:10px}
-.wrap{max-width:900px;margin:auto}
-main{padding:14px;display:grid;gap:14px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sp{justify-content:space-between}
-button,.btn,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;min-height:40px}
-button,.btn,select{cursor:pointer;font-size:.85rem}
-.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-input[type=search],dialog input,dialog select{width:100%}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
-.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.boxes button{border-top:6px solid var(--c);padding:8px 2px}
-.boxes b{display:block;font-size:1.5rem}
-.boxes .on{background:var(--c);color:#fff}
-.done{--c:#1f9d6b}.half{--c:#2b8fd6}.rusty{--c:#d18b0f}.lost{--c:#d6455d}
-.mut{color:var(--mut);font-size:.8rem}
-.en{direction:ltr;unicode-bidi:isolate;font-size:1.15rem;font-weight:700}
-.word{border-right:6px solid var(--c)}
-.big{text-align:center;padding:40px 10px;font-size:1.8rem;font-weight:700}
-dialog{margin:auto;width:min(92vw,440px);border:0;border-radius:18px;padding:16px;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:#0009}
+body{font-family:Amiri,Georgia,serif;color:var(--ink);background:var(--sky);min-height:100vh;line-height:1.6}
+#bg{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+#photo{position:fixed;inset:0;z-index:-1;background:url(images/background.jpg) center/cover}
+.isl #photo{display:none}
+main{max-width:720px;margin:auto;padding:14px;display:grid;gap:14px}
+h1,h2{text-align:center;color:#ffe9ad;text-shadow:0 2px 6px #000}
+h1{font-size:2.3rem}
+button,select,input{font:inherit;border:1px solid var(--gold);border-radius:12px;padding:6px 12px;min-height:44px;background:var(--navy);color:#ffe9ad}
+button{cursor:pointer;font-weight:700}
+input{background:#fff8e6;color:var(--ink);width:100%}
+.pri{background:linear-gradient(#f3d27a,#c9972f);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.card{background:var(--paper);border:4px double #9a7430;border-radius:16px;padding:14px;display:grid;gap:10px;text-align:center}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.boxes button{border:4px double var(--gold);min-height:96px}
+.boxes b{display:block;font-size:2rem}
+.wide{width:100%;min-height:62px;font-size:1.3rem}
+.tbl{background:var(--paper);border:4px double #9a7430;border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:center}
+th{background:#5a4121;color:#ffe9ad}
+th,td{border:1px solid #b99a62;padding:5px}
+td button,td select{min-height:32px;padding:2px 6px;font-size:.8rem}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pyr .fl{display:flex;gap:4px;justify-content:center;min-width:170px}
+.pyr .fl>button:first-child{flex:1;background:linear-gradient(#ecd29a,#c69c57);color:var(--ink);border-radius:4px;min-height:40px}
+.cap{border-inline:34px solid transparent;border-bottom:48px solid #f3cd5c}
+.big{font-size:2.2rem;padding:44px 6px;font-weight:700}
+.count{font-size:5rem;direction:ltr}
+.tap{width:190px;height:190px;border-radius:50%;font-size:1.6rem;margin:auto}
+.azk{width:100%;border-radius:12px}
+dialog{margin:auto;width:min(92vw,440px);border:4px double #9a7430;border-radius:16px;padding:16px;background:var(--paper)}
+dialog::backdrop{background:#000a}
 form{display:grid;gap:10px}
-#toast{position:fixed;bottom:16px;inset-inline:16px;text-align:center;background:var(--ink);color:var(--bg);padding:10px;border-radius:12px}
+#toast{position:fixed;bottom:16px;inset-inline:16px;text-align:center;background:var(--navy);color:#ffe9ad;padding:10px;border-radius:12px}
 [hidden]{display:none!important}
-</style>
-</head>
-<body>
-<header><div class="wrap">
- <div class="row sp">
-  <button data-a="home"><b>مُسمّع الكلمات</b></button>
-  <div class="row">
-   <button data-a="export">تصدير</button>
-   <label class="btn">استيراد<input id="file" type="file" accept=".json" hidden></label>
-   <button data-a="help" aria-label="مساعدة">؟</button>
-   <button data-a="theme" aria-label="تبديل الوضع">🌓</button>
-  </div>
- </div>
- <input id="search" type="search" placeholder="ابحث بالإنجليزي أو العربي" style="margin-top:8px">
- <div id="net" class="mut"></div>
-</div></header>
-<main class="wrap" id="app"></main>
-<dialog id="dlg"></dialog>
-<div id="toast" hidden></div>
+</style></head><body>
+<svg id="bg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g fill="none" stroke="#6f97d8" stroke-width="7" stroke-linecap="round" stroke-dasharray="26 12" opacity=".6">
+<path d="M-20 190C80 90 170 290 260 200S330 120 300 170s-70 40-60 0"/><path d="M-20 250C90 170 190 350 420 230"/><path d="M-10 340C120 270 250 420 420 320"/></g>
+<circle cx="325" cy="85" r="52" fill="#f7d56a" opacity=".35"/><circle cx="325" cy="85" r="30" fill="#ffe58a"/>
+<g fill="#fff0a8"><circle cx="60" cy="70" r="7"/><circle cx="170" cy="120" r="5"/><circle cx="110" cy="400" r="4"/><circle cx="350" cy="420" r="5"/></g>
+<path d="M-40 720L110 560L260 720Z" fill="#b98f4d"/><path d="M110 560L260 720H150Z" fill="#8d6934"/>
+<path d="M170 720L300 600L440 720Z" fill="#caa15c"/>
+<path d="M0 715Q200 690 400 720V800H0Z" fill="#d8b36c"/><path d="M0 765Q200 740 400 770V800H0Z" fill="#1d4f86"/>
+<path d="M40 745l6-70m0 0q-30-12-36 10m36-10q30-14 38 8m-38-8q-6-30-28-30m28 30q8-30 30-28" stroke="#23452a" stroke-width="6" fill="none"/></svg>
+<div id="photo"></div>
+<main id="app"></main>
+<input id="file" type="file" accept=".json" hidden>
+<dialog id="dlg"></dialog><div id="toast" hidden></div>
 <script>
 const KEY='vocab_app_state_v2',BK='vocab_app_backup_v2',VIEW='vocab_view',DAY='vocab_daily';
 const BOX={done:'تمام',half:'نص نص',rusty:'مكسر',lost:'في الضياع'};
@@ -68,7 +68,7 @@ const list=a=>Array.isArray(a)?a.filter(Boolean):[];
 const id=(x,fresh)=>!fresh&&/^[\w-]+$/.test(x)?x:uid();
 const clean=(units,fresh)=>list(units).map(u=>({id:id(u.id,fresh),title:String(u.title||'وحدة'),
  lessons:list(u.lessons).map(l=>({id:id(l.id,fresh),title:String(l.title||'درس'),
- words:list(l.words).map(w=>({id:id(w.id,fresh),en:String(w.en||'').trim(),ar:String(w.ar||'').trim(),box:BOX[w.box]?w.box:'lost'}))}))}));
+ words:list(l.words).map(w=>({id:id(w.id,fresh),en:String(w.en||'').trim(),ar:String(w.ar||'').trim(),box:BOX[w.box]?w.box:'lost',at:Number(w.at)||0}))}))}));
 const parse=raw=>{try{const p=JSON.parse(raw);return Array.isArray(p.units)?{theme:p.theme==='dark'?'dark':'light',units:clean(p.units)}:null}catch{return null}};
 
 const main=get(KEY);
@@ -90,45 +90,54 @@ const scoped=()=>all().filter(x=>(!v.u||x.u.id===v.u)&&(!v.l||x.l.id===v.l));
 const btn=(a,t,x='',c='')=>`<button class="${c}" data-a="${a}" ${x}>${t}</button>`;
 const tools=(k,x)=>btn('edit'+k,'تعديل',x)+btn('del'+k,'حذف',x);
 
-const wordCard=({w,u,l})=>{const x=`data-u="${u.id}" data-l="${l.id}" data-w="${w.id}"`;return `<div class="card word ${w.box}">
- <div class="en">${esc(w.en)}</div><div>${esc(w.ar)}</div><div class="mut">${esc(u.title)} / ${esc(l.title)}</div>
- <div class="row"><select data-move ${x}>${Object.entries(BOX).map(([k,n])=>`<option value="${k}" ${k===w.box?'selected':''}>${n}</option>`).join('')}</select>${tools('word',x)}${btn('open','فتح الدرس',x)}</div></div>`};
 
-function render(){
- document.documentElement.className=data.theme==='dark'?'dark':'';
- if(v.u&&!unit(v.u))v.u=v.l=null;
- if(v.l&&!lesson(v.u,v.l))v.l=null;
- put(VIEW,JSON.stringify(v));
- const q=$('#search').value.trim().toLowerCase();
- if(q){const r=all().filter(({w})=>(w.en+' '+w.ar).toLowerCase().includes(q));
-  $('#app').innerHTML=`<div class="mut">${r.length} نتيجة</div><div class="grid">${r.map(wordCard).join('')}</div>`;return}
- const U=unit(v.u),L=lesson(v.u,v.l),words=scoped();
- let h=`<div class="row">${btn('home','الرئيسية')}${U?btn('open',esc(U.title),`data-u="${U.id}"`):''}${L?btn('open',esc(L.title),`data-u="${U.id}" data-l="${L.id}"`):''}</div>`;
- if(v.q){
-  const found=all(),cur=found.find(x=>x.w.id===v.q.ids[v.q.i]);
-  if(!cur&&v.q.i<v.q.ids.length){v.q.i++;return render()}
-  h+=cur?`<div class="card"><div class="row sp"><span class="mut">${v.q.i+1} من ${v.q.ids.length} · ${esc(cur.u.title)} / ${esc(cur.l.title)}</span>${btn('dir',v.dir?'عربي ← إنجليزي':'إنجليزي ← عربي')}</div>
-   <div class="big"><div dir="auto">${esc(v.dir?cur.w.ar:cur.w.en)}</div>${v.q.show?`<div dir="auto" style="color:var(--ac)">${esc(v.dir?cur.w.en:cur.w.ar)}</div>`:''}</div>
-   ${v.q.show?'':btn('show','إظهار الإجابة','','pri')}
-   <div class="boxes">${Object.entries(BOX).map(([k,n])=>btn('grade',n,`data-b="${k}"`,k)).join('')}</div>${btn('endquiz','إنهاء')}</div>`
-  :`<div class="card big">خلصت التسميع ${btn('endquiz','رجوع','','pri')}</div>`;
- }else{
-  h+=`<div class="boxes">${Object.entries(BOX).map(([k,n])=>btn('box',`<b>${words.filter(x=>x.w.box===k).length}</b>${n}`,`data-b="${k}"`,k+(v.b===k?' on':''))).join('')}</div>`;
-  const shown=v.b?words.filter(x=>x.w.box===v.b):words;
-  h+=`<div class="row sp"><h2>${v.b?'صندوق '+BOX[v.b]:L?esc(L.title):U?esc(U.title):'وحدات المنهج'}</h2><div class="row">
-   ${L&&!v.b?btn('addword','+ كلمة'):U&&!v.b?btn('addlesson','+ درس'):!v.b?btn('addunit','+ وحدة'):''}
-   ${shown.length?btn('quiz','ابدأ التسميع','','pri'):''}</div></div>`;
-  if(!v.b&&!L){
-   h+=`<div class="grid">${(U?U.lessons:data.units).map(i=>{const x=U?`data-u="${U.id}" data-l="${i.id}"`:`data-u="${i.id}"`;
-    const n=U?i.words.length:i.lessons.reduce((s,l)=>s+l.words.length,0);
-    return `<div class="card">${btn('open',esc(i.title),x)}<div class="mut">${U?'':i.lessons.length+' دروس، '}${n} كلمة</div>
-    <div class="row">${btn('quiz','التسميع',x,'pri')}${tools(U?'lesson':'unit',x)}</div></div>`}).join('')}</div>`;
-  }
-  if(v.b||U)h+=`<div class="grid">${shown.map(wordCard).join('')||'<p class="mut">لا توجد كلمات هنا بعد.</p>'}</div>`;
- }
- $('#app').innerHTML=h;
+v.p??='start';v.h??=[];if(v.q&&!v.q.nums)v.q=null;
+let q='';
+const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
+if(!get('vocab_p12')){while(data.units.length<12)data.units.push({id:uid(),title:'الوحدة '+ORD[data.units.length],lessons:[]});save();put('vocab_p12','1')}
+const num=k=>Number(get(k))||0;
+function beep(){if(get('vocab_mute'))return;try{beep.c||=new AudioContext;const o=beep.c.createOscillator(),g=beep.c.createGain();o.frequency.value=620;g.gain.value=.06;o.connect(g).connect(beep.c.destination);o.start();o.stop(beep.c.currentTime+.05)}catch{}}
+const ordered=b=>scoped().filter(x=>!b||x.w.box===b).sort((a,c)=>a.w.at-c.w.at);
+const move=(w,b)=>{if(w.box!==b){w.box=b;w.at=Date.now()}};
+const ids_=x=>`data-u="${x.u.id}" data-l="${x.l.id}" data-w="${x.w.id}"`;
+const opts=sel=>Object.entries(BOX).map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n}</option>`).join('');
+const table=rows=>rows.length?`<div class="tbl"><table><tr><th>#</th><th>الكلمة</th><th>المعنى</th><th>المصدر</th><th>الصندوق</th></tr>${rows.map((x,i)=>`<tr><td>${i+1}</td><td dir="ltr">${esc(x.w.en)}</td><td>${esc(x.w.ar)}</td><td><small>${esc(x.l.title)}<br>${esc(x.u.title)}</small></td><td><select data-move ${ids_(x)}>${opts(x.w.box)}</select><div class="row">${btn('editword','تعديل',ids_(x))}${btn('delword','حذف',ids_(x))}</div></td></tr>`).join('')}</table></div>`:'<div class="card">لا توجد كلمات هنا بعد.</div>';
+const boxes=()=>`<div class="boxes">${Object.entries(BOX).map(([k,n])=>btn('box',`<b>${ordered(k).length}</b>${n}`,`data-b="${k}"`)).join('')}</div>`;
+
+function quizView(){
+ const Q=v.q,cur=all().find(x=>x.w.id===Q.ids[Q.i]);
+ if(!cur&&Q.i<Q.ids.length){Q.i++;return quizView()}
+ if(!cur)return `<div class="card big">خلصت التسميع</div>`;
+ const front=Q.en?cur.w.en:cur.w.ar,flip=Q.en?cur.w.ar:cur.w.en;
+ return `<div class="card"><b>كلمة رقم ${Q.nums[Q.i]}</b><div class="big" dir="auto">${esc(Q.show?flip:front)}</div>${btn('show','قلب','','pri')}${btn('next','التالي ←')}<div class="row">${Object.entries(BOX).map(([k,n])=>btn('grade',n,`data-b="${k}"`,cur.w.box===k?'pri':'')).join('')}</div></div>`;
 }
 
+function page(){
+ if(v.p==='start')return `<h1 style="margin-top:12vh">مُسمّع الكلمات</h1>${btn('go','دخول','data-p="app"','wide pri')}${btn('go','الإعدادات','data-p="settings"','wide')}${btn('go','خدلك شوية حسنات','data-p="good"','wide')}`;
+ if(v.p==='settings')return `<h2>الإعدادات</h2>${btn('theme',data.theme==='dark'?'الوضع: ليلي':'الوضع: نهاري','','wide')}${btn('mute',get('vocab_mute')?'الصوت: مقفول':'الصوت: شغال','','wide')}${btn('export','تصدير نسخة احتياطية','','wide')}${btn('import','استيراد','','wide')}<div class="card">الحفظ تلقائي على هذا الجهاز. صدّر نسخة من وقت للتاني.</div>`;
+ if(v.p==='good')return `<h2>خدلك شوية حسنات</h2>${btn('go','سبحة إلكترونية','data-p="tasbih"','wide pri')}${btn('go','أذكار وأدعية','data-p="azkar"','wide')}`;
+ if(v.p==='tasbih')return `<h2>السبحة</h2><div class="card count">${num('vocab_count')}</div>${btn('count','سبّح','','tap pri')}${btn('zero','تصفير')}`;
+ if(v.p==='azkar'){const i=num('vocab_azkar')%5;return `<img class="azk" src="images/azkar${i+1}.jpg" alt="أذكار وأدعية"><div class="row">${btn('az','→ السابق','data-d="4"')}<b style="color:#ffe9ad">${i+1} / 5</b>${btn('az','التالي ←','data-d="1"')}</div>`}
+ if(v.q)return quizView();
+ const U=unit(v.u),L=lesson(v.u,v.l);
+ const search=`<input id="search" type="search" placeholder="ابحث في الكلمات" value="${esc(q)}">`;
+ if(v.b){const r=ordered(v.b);return `<div class="row">${r.length?btn('range','التسميع','','pri'):''}</div><h2>صندوق ${BOX[v.b]}</h2>${table(r)}`}
+ if(v.uw){const r=ordered();return `<h2>${esc(L?L.title:'كلمات '+U.title)}</h2><div class="row">${L?btn('addword','+ كلمة'):''}${r.length?btn('range','التسميع','','pri'):''}</div>${table(r)}`}
+ if(U)return `<h2>${esc(U.title)}</h2>${boxes()}${btn('words','كلمات الوحدة','','wide pri')}<div class="row"><b style="color:#ffe9ad">الدروس</b>${btn('pen','✎','aria-label="تعديل الدروس"')}${v.ed?btn('addlesson','+ درس'):''}</div>${U.lessons.map(l=>`<div class="card">${btn('lesson',esc(l.title)+' ('+l.words.length+')',`data-l="${l.id}"`)}${v.ed?`<div class="row">${tools('lesson',`data-u="${U.id}" data-l="${l.id}"`)}</div>`:''}</div>`).join('')||'<div class="card">دوس على القلم وأضف أول درس.</div>'}`;
+ if(v.pyr)return `<div class="row">${btn('pen','✎','aria-label="تعديل الوحدات"')}${v.ed?btn('addunit','+ طابق'):''}</div><h2>هرم الوحدات</h2><div class="pyr"><div class="cap"></div>${data.units.map((u,i)=>[u,i]).reverse().map(([u,i])=>`<div class="fl" style="width:${data.units.length<2?100:45+55*(1-i/(data.units.length-1))}%">${btn('unit',esc(u.title),`data-u="${u.id}"`)}${v.ed?tools('unit',`data-u="${u.id}"`):''}</div>`).join('')}</div>`;
+ const t=q.trim().toLowerCase();
+ return `${search}${t?table(all().filter(x=>(x.w.en+' '+x.w.ar).toLowerCase().includes(t))):`<h2>صناديق المنهج</h2>${boxes()}<div style="height:18vh"></div>${btn('pyr','وحداتك','','wide pri')}`}`;
+}
+
+function render(){
+ document.documentElement.className=(data.theme==='dark'?'':'light')+(['good','tasbih','azkar'].includes(v.p)?' isl':'');
+ if(v.u&&!unit(v.u))v.u=v.l=v.uw=null;
+ if(v.l&&!lesson(v.u,v.l))v.l=v.uw=null;
+ put(VIEW,JSON.stringify(v));
+ $('#app').innerHTML=(v.p==='start'?'':`<div>${btn('back','→ رجوع')}</div>`)+page();
+ const s=$('#search');if(s)s.oninput=()=>{q=s.value;const p=s.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(p,p)};
+}
+const nav=o=>{v.h.push({p:v.p,u:v.u,l:v.l,b:v.b,pyr:v.pyr,uw:v.uw,q:null});Object.assign(v,o,{ed:false});q='';scrollTo(0,0)};
 // fields: [name,label,value] — مسودة الإضافة بتتحفظ
 function form(title,fields,done,draftKey){
  const d=$('#dlg');let draft={};try{draft=JSON.parse(get(draftKey))||{}}catch{}
@@ -146,49 +155,53 @@ function form(title,fields,done,draftKey){
  d.showModal();
 }
 
+
 function act(a,s){
- const U=unit(s.u||v.u),L=lesson(s.u||v.u,s.l||v.l),W=L?.words.find(w=>w.id===s.w);
- if(a==='close')return $('#dlg').close();
- if(a==='export'){const el=document.createElement('a');
-  el.href=URL.createObjectURL(new Blob([JSON.stringify({app:'vocab-classic',schemaVersion:2,exportedAt:new Date().toISOString(),units:data.units},null,2)],{type:'application/json'}));
-  el.download=`vocab-${new Date().toISOString().slice(0,10)}.json`;el.click();return}
- if(a==='help'){$('#dlg').innerHTML=`<p>كل تعديل بيتحفظ على المتصفح ده. مسح بيانات الموقع بيمسحه، فصدّر نسخة JSON بانتظام.</p>${btn('close','تمام','','pri')}`;return $('#dlg').showModal()}
- if(a==='addunit')return form('إضافة وحدة',[['title','اسم الوحدة']],o=>data.units.push({id:uid(),...o,lessons:[]}),'draft_unit');
+ const U=unit(s.u||v.u),L=lesson(s.u||v.u,s.l||v.l),W=L?.words.find(w=>w.id===s.w),d=$('#dlg');
+ beep();
+ if(a==='close')return d.close();
+ if(a==='export'){const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify({app:'vocab-classic',schemaVersion:2,exportedAt:new Date().toISOString(),units:data.units},null,2)],{type:'application/json'}));el.download=`vocab-${new Date().toISOString().slice(0,10)}.json`;el.click();return}
+ if(a==='import')return $('#file').click();
+ if(a==='addunit')return form('طابق جديد',[['title','اسم الوحدة']],o=>data.units.push({id:uid(),...o,lessons:[]}),'draft_unit');
  if(a==='addlesson')return form('إضافة درس',[['title','اسم الدرس']],o=>unit(U.id).lessons.push({id:uid(),...o,words:[]}),'draft_lesson');
- if(a==='addword')return form('إضافة كلمة',[['en','الكلمة بالإنجليزي'],['ar','المعنى بالعربي'],['box','','lost']],o=>lesson(U.id,L.id).words.push({id:uid(),...o}),'draft_word');
+ if(a==='addword')return form('إضافة كلمة',[['en','الكلمة بالإنجليزي'],['ar','المعنى بالعربي'],['box','','lost']],o=>lesson(U.id,L.id).words.push({id:uid(),...o,at:Date.now()}),'draft_word');
  if(a==='editunit')return form('تعديل الوحدة',[['title','اسم الوحدة',U.title]],o=>Object.assign(unit(U.id),o));
  if(a==='editlesson')return form('تعديل الدرس',[['title','اسم الدرس',L.title]],o=>Object.assign(lesson(U.id,L.id),o));
- if(a==='editword')return form('تعديل الكلمة',[['en','الكلمة',W.en],['ar','المعنى',W.ar],['box','',W.box]],o=>Object.assign(lesson(U.id,L.id).words.find(w=>w.id===W.id),o));
+ if(a==='editword')return form('تعديل الكلمة',[['en','الكلمة',W.en],['ar','المعنى',W.ar],['box','',W.box]],o=>{const w=lesson(U.id,L.id).words.find(w=>w.id===W.id);move(w,o.box);Object.assign(w,o)});
+ if(a==='range'){const n=ordered(v.b).length;
+  d.innerHTML=`<form><h3>تسمّع من رقم كام لكام؟</h3><input name="a" type="number" min="1" max="${n}" value="1" aria-label="من"><input name="b" type="number" min="1" max="${n}" value="${n}" aria-label="إلى"><select name="d"><option value="">يظهر العربي وأسمّع الإنجليزي</option><option value="1">يظهر الإنجليزي وأسمّع العربي</option></select><button type="button" class="pri" data-a="start">ابدأ</button><button type="button" data-a="close">إلغاء</button></form>`;return d.showModal()}
+ if(a==='start'){const f=new FormData(d.querySelector('form')),r=ordered(v.b),from=Math.max(1,+f.get('a')||1),to=Math.min(r.length,+f.get('b')||r.length);
+  if(from>to)return;d.close();const part=r.slice(from-1,to);nav({});v.q={ids:part.map(x=>x.w.id),nums:part.map((_,i)=>from+i),i:0,show:false,en:!!f.get('d')}}
  if(a.startsWith('del')){if(!confirm('متأكد من الحذف؟'))return;
   if(a==='delunit')data.units=data.units.filter(u=>u!==U);
   if(a==='dellesson')U.lessons=U.lessons.filter(l=>l!==L);
   if(a==='delword')L.words=L.words.filter(w=>w!==W);
   save()}
- if(a==='home'){v.u=v.l=v.b=v.q=null;$('#search').value=''}
- if(a==='open'){v.u=s.u;v.l=s.l||null;v.b=v.q=null;$('#search').value=''}
- if(a==='box')v.b=v.b===s.b?null:s.b;
- if(a==='quiz'){
-  const ids=(s.u?all().filter(x=>x.u.id===s.u&&(!s.l||x.l.id===s.l)):scoped().filter(x=>!v.b||x.w.box===v.b)).map(x=>x.w.id);
-  if(!ids.length)return toast('لا توجد كلمات');
-  for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
-  v.q={ids,i:0,show:false}}
- if(a==='show')v.q.show=true;
- if(a==='dir')v.dir=!v.dir;
- if(a==='grade'){const x=all().find(x=>x.w.id===v.q.ids[v.q.i]);if(x){x.w.box=s.b;save()}v.q.i++;v.q.show=false}
- if(a==='endquiz')v.q=null;
+ if(a==='go')nav({p:s.p,u:null,l:null,b:null,pyr:false,uw:false});
+ if(a==='back'){v.q=null;Object.assign(v,v.h.pop()||{p:'start',u:null,l:null,b:null,pyr:false,uw:false},{ed:false});q=''}
+ if(a==='box')nav({b:s.b});
+ if(a==='pyr')nav({pyr:true});
+ if(a==='unit')nav({u:s.u});
+ if(a==='words')nav({uw:true});
+ if(a==='lesson')nav({l:s.l,uw:true});
+ if(a==='pen')v.ed=!v.ed;
+ if(a==='show')v.q.show=!v.q.show;
+ if(a==='next'){v.q.i++;v.q.show=false}
+ if(a==='grade'){const x=all().find(x=>x.w.id===v.q.ids[v.q.i]);if(x){move(x.w,s.b);save()}}
  if(a==='theme'){data.theme=data.theme==='dark'?'light':'dark';save()}
+ if(a==='mute')put('vocab_mute',get('vocab_mute')?'':'1');
+ if(a==='count')put('vocab_count',num('vocab_count')+1);
+ if(a==='zero'&&confirm('تصفير العداد؟'))put('vocab_count',0);
+ if(a==='az')put('vocab_azkar',(num('vocab_azkar')+ +s.d)%5);
  render();
 }
-
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset)});
 document.addEventListener('change',e=>{const s=e.target;if(!s.matches('[data-move]'))return;
- const w=lesson(s.dataset.u,s.dataset.l)?.words.find(w=>w.id===s.dataset.w);if(w){w.box=s.value;save();render();toast('تم النقل')}});
-$('#search').oninput=render;
-
+ const w=lesson(s.dataset.u,s.dataset.l)?.words.find(w=>w.id===s.dataset.w);if(w){move(w,s.value);save();render();toast('تم النقل')}});
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  const p=parse(await f.text());if(!p)return toast('ملف غير صالح');
  const d=$('#dlg');d.innerHTML=`<form><h3>استيراد الكلمات</h3><button type="button" class="pri" id="merge">دمج بدون تكرار</button><button type="button" id="rep">استبدال الكل</button><button type="button" data-a="close">إلغاء</button></form>`;
- const finish=()=>{v.u=v.l=v.b=v.q=null;save();d.close();render();toast('تم الاستيراد')};
+ const finish=()=>{v.u=v.l=v.b=v.q=v.uw=null;save();d.close();render();toast('تم الاستيراد')};
  $('#rep').onclick=()=>{data.units=p.units;finish()};
  $('#merge').onclick=()=>{const same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
   for(const u of clean(p.units,true)){const U=data.units.find(x=>same(x.title,u.title));if(!U){data.units.push(u);continue}
@@ -198,10 +211,6 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
  d.showModal()};
 
 addEventListener('storage',e=>{const n=e.key===KEY&&parse(e.newValue);if(n){data=n;render()}});
-const net=()=>$('#net').textContent=navigator.onLine?'متصل، والحفظ تلقائي':'أوفلاين، والحفظ تلقائي';
-addEventListener('online',net);addEventListener('offline',net);net();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+addEventListener('storage',e=>{const n=e.key===KEY&&parse(e.newValue);if(n){data=n;render()}});
 render();
-</script>
-</body>
-</html>
+</script></body></html>
