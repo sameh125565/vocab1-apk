@@ -9,13 +9,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      KS_BASE64: ${{ secrets.KS_BASE64 }}
-      KS_PASS: ${{ secrets.KS_PASS }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check signing secrets
-        run: test -n "$KS_BASE64" && test -n "$KS_PASS"
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -40,14 +35,13 @@ jobs:
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&<uses-permission android:name="android.permission.VIBRATE" />#' android/app/src/main/AndroidManifest.xml
       - name: Build APK
         working-directory: android
-        run: ./gradlew assembleRelease
-      - name: Sign APK
-        run: |
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          echo "$KS_BASE64" | base64 -d > key.p12
-          $BT/zipalign -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          $BT/apksigner sign --ks key.p12 --ks-pass env:KS_PASS --out vocab.apk aligned.apk
-          rm key.p12
+        run: ./gradlew assembleDebug
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk vocab.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vocab-apk
+          path: vocab.apk
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
